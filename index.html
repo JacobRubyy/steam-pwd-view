@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>账号清单</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADlElEQVR42u1bvWoVQRTOG+wj3Cewt9vGB/ABhFtq7wNsZyNyLSQWCoHYiEVAsBAtLohcIRiXiKJgyCKJGhPIlYiI1bjfshsOw/7Mmb+dG2bhK0L2zpzzzfmdmV1bi098vD6XsteTEmkHJhdN2aTEtMRGibyEUERe/wa/TVZV6XmbcpdvvRHXHuy2Av/rIGQePBm14lmJJRX+xuYHcX/+Vbz4eCKOz/4pAe/iN/itRMSyniMJWnGs5qPFN7F//EdZ6S5gDIyFMYMjog5cBVWcs9JcYGyJCMydjqX8rBHk6r0dp4q3EYE5CREz3yZ/HuBuP9/3prgMzC0FysSH8nkTzRd7y9GUbwAZSPbInZFAlYf52QhwtgBZiEvYJyFk5b2Q0Ph8qMp3kDC3Gu3hZyErT0kgMWFmI89Xg4UQ8DiBkWSH1MTvi7FTnYUUWWjFg7rUrHxq1ZRvQOJBprP6VW3vs8JzUTGS3iFhrz7q7lVVvgHpHTLnq4+uDS0s7eshAFrbsTII2wrqjQfW6iPqSs1J60YICBrZCqbKRY+qsFItPogxSMCcSsVRbf7Vyyomi3eu3NkWjL0+MUZghZxk/mTQ/OHHGu2oMkCabysg22vTPgKwE1sFLZVBOaYvY+vd0eD47w/OKmt5tvtTbC4OxePt79Xfb4tf4vD0L4sA6FTPvdFHQK5qolK5yUZXdQnFMP96KTDe6cPWzpFydiHZIO8joHqJOaAW2twMK3v3ZTGouAzVmNLM3XdiU5n1GAQs9k7ZilPARYbcgrjspLPzU83/Nl3AVHlKgmI9kBoTYCsIfv7x24ryKu5gnQAbafDhqwOrBABdgdE6AaaFEIKebeWb7OCFANNSGHndBQFAW0B0QoBJM+RKeQDWxSWAlQZN22FUeS4JaAuGvWmQWwiZwjUBcC9WIcQthUMnQK4JVEthVjMUMgFooHSaIVY7bNqj+4wBqu0wa0PEFCodny5gYewNEZ0tMROgYHGh/LrkwspbYrqboqG5gWz+3E1Rr4citq0A+wm0CtQ6HPF5MAJhbcYCuQJkH4z0WQFMNnv6pfOioy5QRqOpMsX1MtLT4K19NNZ1ODpU74eADnkz4+Nx0y0wn4Csxsfj8gUJUkkFD0nW1PSWyPkVGZ3ND9+AjNauyMjFEQa/+eST9SBoC5CNLJKdS1Lxmly8KBmvysbL0vG6fPxgIn4yEz+aip/NxQ8n46ez8bmIz3+eAKQ45ezU2AAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADlElEQVR42u1bvWoVQRTOG+wj3Cewt9vGB/ABhFtq7wNsZyNyLSQWCoHYiEVAsBAtLohcIRiXiKJgyCKJGhPIlYiI1bjfshsOw/7Mmb+dG2bhK0L2zpzzzfmdmV1bi098vD6XsteTEmkHJhdN2aTEtMRGibyEUERe/wa/TVZV6XmbcpdvvRHXHuy2Av/rIGQePBm14lmJJRX+xuYHcX/+Vbz4eCKOz/4pAe/iN/itRMSyniMJWnGs5qPFN7F//EdZ6S5gDIyFMYMjog5cBVWcs9JcYGyJCMydjqX8rBHk6r0dp4q3EYE5CREz3yZ/HuBuP9/3prgMzC0FysSH8nkTzRd7y9GUbwAZSPbInZFAlYf52QhwtgBZiEvYJyFk5b2Q0Ph8qMp3kDC3Gu3hZyErT0kgMWFmI89Xg4UQ8DiBkWSH1MTvi7FTnYUUWWjFg7rUrHxq1ZRvQOJBprP6VW3vs8JzUTGS3iFhrz7q7lVVvgHpHTLnq4+uDS0s7eshAFrbsTII2wrqjQfW6iPqSs1J60YICBrZCqbKRY+qsFItPogxSMCcSsVRbf7Vyyomi3eu3NkWjL0+MUZghZxk/mTQ/OHHGu2oMkCabysg22vTPgKwE1sFLZVBOaYvY+vd0eD47w/OKmt5tvtTbC4OxePt79Xfb4tf4vD0L4sA6FTPvdFHQK5qolK5yUZXdQnFMP96KTDe6cPWzpFydiHZIO8joHqJOaAW2twMK3v3ZTGouAzVmNLM3XdiU5n1GAQs9k7ZilPARYbcgrjspLPzU83/Nl3AVHlKgmI9kBoTYCsIfv7x24ryKu5gnQAbafDhqwOrBABdgdE6AaaFEIKebeWb7OCFANNSGHndBQFAW0B0QoBJM+RKeQDWxSWAlQZN22FUeS4JaAuGvWmQWwiZwjUBcC9WIcQthUMnQK4JVEthVjMUMgFooHSaIVY7bNqj+4wBqu0wa0PEFCodny5gYewNEZ0tMROgYHGh/LrkwspbYrqboqG5gWz+3E1Rr4citq0A+wm0CtQ6HPF5MAJhbcYCuQJkH4z0WQFMNnv6pfOioy5QRqOpMsX1MtLT4K19NNZ1ODpU74eADnkz4+Nx0y0wn4Csxsfj8gUJUkkFD0nW1PSWyPkVGZ3ND9+AjNauyMjFEQa/+eST9SBoC5CNLJKdS1Lxmly8KBmvysbL0vG6fPxgIn4yEz+aip/NxQ8n46ez8bmIz3+eAKQ45ezU2AAAAABJRU5ErkJggg==">
+<style>
+/* 布局照旧版「Steam 账号清单手机版」还原 */
+:root{--bg:#f5f7fa;--card:#fff;--border:#e4e8ee;--text:#1f2733;--sub:#6b7686;--accent:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding:20px 14px 40px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:21px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.fbbar{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--sub);background:#f6f8fa;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.fbbar .dot{width:7px;height:7px;border-radius:50%;background:#9ca3af;flex:none}
+.fbbar.ok{color:#2f8a3a;background:#eef8f0;border-color:#cfe9d5}
+.fbbar.ok .dot{background:#3f9e46;box-shadow:0 0 0 2px rgba(63,158,70,.16)}
+.fbbar.err{color:#b0453f;background:#fdf1f0;border-color:#f3d3d0}
+.fbbar.err .dot{background:#d9534f}
+.fbbar.checking .dot{background:#e0a800;animation:fbblink 1s infinite}
+@keyframes fbblink{50%{opacity:.25}}
+.sub{color:var(--sub);font-size:12.5px;margin-bottom:16px;line-height:1.7}
+h2{font-size:15px;font-weight:700;margin:20px 0 10px;padding-left:9px;border-left:3px solid var(--accent)}
+.rbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin:0 0 4px}
+.rtxt{font-size:12.5px;color:var(--sub);flex:1;min-width:0;line-height:1.6}
+.rbtn{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-weight:600;flex:none;white-space:nowrap}
+.rbtn:active{background:#eef4ff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cwho{min-width:0}
+.num{color:var(--sub);font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
+.uname{font-size:15px;font-weight:700;word-break:break-all}
+.cat{font-size:11px;padding:2px 7px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.cat-B{background:#fff2e0;color:#b45309}
+.placetag{display:inline-block;font-size:10.5px;font-weight:600;color:#2d7fc4;background:#e3f0fa;border:1px solid #b6d4ec;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.eid{font-size:12px;color:var(--sub);margin-top:4px;word-break:break-all}
+.score{text-align:right;flex:none}
+.elo{font-size:20px;font-weight:800;line-height:1.1;color:#1e3a5f}
+.lvl{font-size:12px;color:var(--sub)}
+.mwrap{margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f6f8fa;color:var(--sub);font-weight:600;text-align:left;padding:6px 7px;white-space:nowrap}
+td{padding:6px 7px;border-top:1px solid #eef1f5;white-space:nowrap}
+td.mapcell{white-space:normal;word-break:break-all}
+.credit{display:inline-block;margin-left:5px;background:#e0a800;color:#fff;font-size:12px;font-weight:700;font-style:normal;line-height:1;border-radius:4px;padding:3px 5px;vertical-align:middle}
+td.win{color:#3f9e46;font-weight:700}
+td.lose{color:#d9534f;font-weight:700}
+td.tie{color:#8b9aa8;font-weight:700}
+td.void{color:#e0a800;font-weight:700}
+td.plus{color:#3f9e46}
+td.minus{color:#d9534f}
+.nomatch{color:#9ca3af;font-size:12.5px;padding:6px 0}
+.coolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#f6f8fa;border:1px solid var(--border);border-radius:8px;padding:7px 10px;margin-top:10px;font-size:12.5px;color:var(--sub)}
+.coolbar .cool-label{font-weight:700;flex:none}
+.coolbar .cool-val{font-variant-numeric:tabular-nums;word-break:break-all}
+.coolbar.on{background:#fff4e6;border-color:#f3d5a8;color:#b45309}
+.coolbar.on .cool-val{font-weight:700;color:#a34a06}
+.coolbar.done{background:#eef8f0;border-color:#cfe9d5;color:#2f8a3a}
+.card-act{display:flex;justify-content:flex-end;margin-top:10px;border-top:1px solid #eef1f5;padding-top:9px}
+.borrow{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-weight:600}
+.borrow:active{background:#eef4ff}
+.note{color:var(--sub);font-size:12px;text-align:center;margin-top:22px;line-height:1.8}
+@media(max-width:480px){th,td{padding:6px 5px;font-size:12px}.elo{font-size:18px}.uname{font-size:14px}}
+/* 申请弹窗（功能保留，样式跟随旧版配色） */
+.mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99;align-items:center;justify-content:center;padding:18px}
+.mask.show{display:flex}
+.dlg{background:#fff;border-radius:14px;width:100%;max-width:420px;padding:20px;box-shadow:0 12px 40px rgba(15,23,42,.25);max-height:86vh;overflow:auto}
+.dlg h3{font-size:17px;margin-bottom:4px}
+.dlg .dsub{color:var(--sub);font-size:12.5px;margin-bottom:14px;line-height:1.7}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.fld input{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:19px;letter-spacing:5px;outline:none;font-variant-numeric:tabular-nums}
+.ask{width:100%;border:none;background:var(--accent);color:#fff;border-radius:8px;padding:10px;font-size:14px;font-weight:600;cursor:pointer}
+.ask:disabled{opacity:.55}
+.msg{font-size:12.5px;color:var(--sub);min-height:20px;margin:8px 0}
+.msg.err{color:#d9534f}.msg.ok{color:#3f9e46}
+.res{display:none;margin-top:14px;border:1px solid var(--border);border-radius:9px;background:#f8fafc;padding:12px;font-size:13px}
+.res.show{display:block}
+.res .row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.res .row b{font-weight:500;color:var(--sub);flex:none}
+.res .row span{flex:1;min-width:0;word-break:break-all;text-align:right}
+.res .mini{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
+.res .mini:active{background:#eef4ff}
+.res .mini.done{border-color:#3f9e46;color:#3f9e46}
+.cpy{width:100%;border:none;background:#3f9e46;color:#fff;border-radius:8px;padding:9px;margin-top:10px;font-size:13.5px;font-weight:600;cursor:pointer}
+.x{width:100%;border:1px solid var(--border);background:#fff;border-radius:8px;padding:8px;margin-top:8px;font-size:13px;cursor:pointer;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Steam 账号清单 <span class="fbbar checking" id="fbBar"><span class="dot"></span><span id="fbText">云端连接中</span></span></h1>
+  <div class="sub">仅 B 类账号 · 点「申请使用」由机主批准后下发凭证<br>战绩由本页自行查询 · 每 30 分钟自动刷新 · 冷却结束时间从 Firebase 实时同步</div>
+  <div class="rbar">
+    <span class="rtxt" id="rMsg">战绩：等待刷新</span>
+    <button class="rbtn" onclick="refreshScores(true)">刷新战绩</button>
+  </div>
+  <h2>B 类淘宝号（<span id="cnt">12</span> 个）</h2>
+  <div id="cards"></div>
+  <p class="note">本页只有挑号用的名单，不含任何账号或账号密码<br>凭证由批准端加密下发，仅在本机临时解密</p>
+</div>
+
+<div class="mask" id="mask">
+  <div class="dlg">
+    <h3 id="dTitle">申请使用</h3>
+    <div class="dsub" id="dSub">读取授权方式…</div>
+    <div class="fld" id="pinFld" style="display:none"><label for="pin" id="pinLb">分享密码（4 位数字）</label><input id="pin" type="text" inputmode="numeric" maxlength="4" placeholder="····"></div>
+    <button class="ask" id="askBtn" onclick="submitAsk()">提交申请</button>
+    <div class="msg" id="dMsg"></div>
+    <div class="res" id="res"></div>
+    <button class="cpy" id="cpyBtn" style="display:none" onclick="copyCred()">复制账号密码</button>
+    <button class="x" onclick="closeAsk()">关闭</button>
+  </div>
+</div>
+
+<script>
+/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"9530","nick":"我纯新手别喷我","eid":"我纯新手别喷我","uid":"6ef706f3-ecc4-11f1-bdac-0c42a12fdeae","place":1293.5,"cool":1796225521013},{"idx":1,"num":"4604","nick":"别骂我了哥我新手","eid":"别骂我了哥我新手","uid":"6e24e8a0-ecc4-11f1-bdac-0c42a12fdeae","place":1377.4,"cool":1796505362125},{"idx":2,"num":"2409","nick":"第一次打cs不会玩","eid":"第一次打cs不会玩","uid":"70f6be84-ecc4-11f1-bdac-0c42a12fdeae","place":1452.3,"cool":1796505408034},{"idx":3,"num":"5309","nick":"孙笑川夭皇","eid":"孙笑川夭皇","uid":"751a3f4d-ecc4-11f1-bdac-0c42a12fdeae","place":1476.2,"cool":0},{"idx":4,"num":"3607","nick":"糕10枣苗的猪咪","eid":"糕10枣苗的猪咪","uid":"7549264b-ecc4-11f1-bdac-0c42a12fdeae","place":1310.2,"cool":0},{"idx":5,"num":"3364","nick":"特朗铺抄搞10枣苗","eid":"特朗铺抄搞10枣苗","uid":"74ab38bb-ecc4-11f1-bdac-0c42a12fdeae","place":1248.4,"cool":0},{"idx":6,"num":"5374","nick":"马架蛋爱玩跳棋","eid":"马架蛋爱玩跳棋","uid":"76c45c53-ecc4-11f1-bdac-0c42a12fdeae","place":1411.2,"cool":1796485998546},{"idx":7,"num":"5874","nick":"有钱票仓没钱麦匹","eid":"有钱票仓没钱麦匹","uid":"7c5dcf17-ecc4-11f1-bdac-0c42a12fdeae","place":1531.5,"cool":1796485999131},{"idx":8,"num":"0342","nick":"爱吃黑肉的棒猪妞","eid":"爱吃黑肉的棒猪妞","uid":"ff40f438-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":9,"num":"7447","nick":"ID用户1127TXCFqcgR","eid":"ID用户1127TXCFqcgR","uid":"ffd0950c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":10,"num":"7402","nick":"ID用户11273EMst7Gz","eid":"ID用户11273EMst7Gz","uid":"ff45a44c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":11,"num":"4250","nick":"想吸搞事早苗猪咪","eid":"想吸搞事早苗猪咪","uid":"00613690-ea4b-11f1-bdac-0c42a12fdeae","place":1499.8,"cool":0}];/*__ROSTER_END__*/
+var FB = 'https://steam-pwd-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
+var FIVE = 'https://gate.5eplay.com';
+var REFRESH_MS = 30 * 60 * 1000;
+var METHODS = {fixed:true,random:false,manual:true}, COMBINE = 'any';
+var ES_ASK = null, ASK_ID = '', PRIV = null, CUR = -1, LAST_CRED = null, PIN_OK = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+function b64s(buf){ var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s); }
+function sb64(s){ var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a; }
+function pad(n){ return ('0'+n).slice(-2); }
+function hhmm(ts){ var d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fbJson(p){ return fetch(FB+'/pw_state/'+p+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+
+function setFb(ok,txt){ var e=$('fbBar'); e.className='fbbar '+(ok?'ok':'err'); $('fbText').textContent=txt||(ok?'云端已连接':'云端断开'); }
+function initFb(){
+  fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); });
+  try{
+    var es=new EventSource(FB+'/pw_state/current.json');
+    es.onopen=function(){ setFb(true,'实时连接正常'); };
+    es.onerror=function(){ setFb(false,'实时通道断开'); };
+  }catch(e){}
+  fbJson('auth/methods').then(function(v){ if(v&&typeof v==='object') METHODS=v; }).catch(function(){});
+  fbJson('auth/combine').then(function(v){ if(v==='any'||v==='all') COMBINE=v; }).catch(function(){});
+  setInterval(function(){ fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); }); },30000);
+}
+
+function render(){
+  $('cnt').textContent=ROSTER.length;
+  $('cards').innerHTML = ROSTER.map(function(a,i){
+    var tag = a.place ? '<span class="placetag" title="已完成5场定级赛">已完成定级('+esc(a.place)+')</span>' : '';
+    return '<div class="card" data-i="'+i+'" data-uid="'+esc(a.uid)+'" data-cool="'+(a.cool||0)+'">'+
+      '<div class="chead"><div class="cwho">'+
+        '<span class="num">'+esc(a.num)+'</span>'+
+        '<span class="uname">'+esc(a.nick)+'</span>'+
+        '<span class="cat cat-B">B 类</span>'+tag+
+        '<div class="eid">5E ID：'+esc(a.eid||'—')+'</div>'+
+      '</div>'+
+      '<div class="score"><div class="elo" data-elo>—</div><div class="lvl" data-lvl>战绩查询中…</div></div></div>'+
+      '<div class="mwrap" data-mw>'+fiveRows(null,'查询中…')+'</div>'+
+      '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
+      '<div class="card-act"><button class="borrow" onclick="openAsk('+i+')">申请使用</button></div></div>';
+  }).join('');
+}
+function coolClock(ts){
+  if(!ts){ return ['未冷却','',0]; }
+  var left=ts-Date.now();
+  if(left<=0) return ['罚时结束 · '+hhmm(ts),'done',left];
+  var m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+  return ['冷却中 '+m+':'+pad(s)+' · '+hhmm(ts)+' 结束','on',left];
+}
+function applyCooldowns(obj){
+  if(!obj || typeof obj!=='object') return;
+  document.querySelectorAll('.card').forEach(function(c){
+    var i=c.getAttribute('data-i');
+    if(i===null || !Object.prototype.hasOwnProperty.call(obj,i)) return;
+    var t=Number(obj[i])||0;
+    c.setAttribute('data-cool',t);
+    var r=coolClock(t), bar=c.querySelector('[data-coolbar]');
+    bar.className='coolbar '+r[1]; bar.querySelector('[data-coolval]').textContent=r[0];
+  });
+}
+function loadCooldowns(){ fbJson('cooldowns').then(applyCooldowns).catch(function(){}); }
+function initCool(){
+  setInterval(function(){
+    document.querySelectorAll('.card').forEach(function(c){
+      var r=coolClock(Number(c.getAttribute('data-cool'))||0);
+      var bar=c.querySelector('[data-coolbar]');
+      bar.className='coolbar '+r[1]; bar.querySelector('[data-coolval]').textContent=r[0];
+    });
+  },1000);
+  loadCooldowns();
+  setInterval(loadCooldowns,60000);
+  try{
+    var ces=new EventSource(FB+'/pw_state/cooldowns.json');
+    ces.onmessage=function(){ loadCooldowns(); };
+    ces.addEventListener('put',function(){ loadCooldowns(); });
+    ces.addEventListener('patch',function(){ loadCooldowns(); });
+  }catch(e){}
+}
+function fiveFetch(uid){
+  return fetch(FIVE+'/crane/http/api/data/player_match?uuid='+encodeURIComponent(uid),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+}
+function fiveRows(ms,emptyMsg){
+  if(!ms||!ms.length) return '<div class="nomatch">'+esc(emptyMsg||'暂无战绩')+'</div>';
+  var rows='';
+  ms.slice(0,5).forEach(function(m){
+    // 5EPlay 实际字段：start_time / rating / change_elo / match_flag 全是「字符串」，不能按 number 判断
+    var st=parseInt(m.start_time!=null?m.start_time:m.match_time,10);
+    var t=(isFinite(st)&&st>0)?new Date(st*1000):null;
+    var ts=t?((t.getMonth()+1)+'/'+t.getDate()+' '+pad(t.getHours())+':'+pad(t.getMinutes())):'—';
+    var isVoid=parseInt(m.match_flag,10)===1024;
+    var rcls=isVoid?'void':(m.is_tie?'tie':(m.is_win?'win':'lose'));
+    var rtxt=isVoid?'V':(m.is_tie?'平':(m.is_win?'胜':'负'));
+    var r=parseFloat(m.rating);
+    var rating=isFinite(r)?r.toFixed(2):'—';
+    var credit=(isFinite(r)&&r<0.1&&!isVoid)?'<span class="credit">信</span>':'';
+    var ec=parseFloat(m.change_elo);
+    var dv=isFinite(ec)?((ec>0?'+':'')+ec.toFixed(1)):'—';
+    var ecls=ec>0?'plus':(ec<0?'minus':'');
+    rows+='<tr><td>'+esc(ts)+'</td><td class="'+rcls+'">'+esc(rtxt)+'</td><td class="mapcell">'+esc(m.map_name||m.map||'—')+'</td><td>'+rating+credit+'</td><td class="'+ecls+'">'+dv+'</td></tr>';
+  });
+  return '<table><thead><tr><th>时间</th><th>结果</th><th>地图</th><th>Rating</th><th>ELO</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function refreshScores(manual){
+  $('rMsg').textContent='战绩：刷新中…';
+  var cards=[].slice.call(document.querySelectorAll('.card'));
+  var n=0;
+  cards.forEach(function(c){
+    var uid=c.getAttribute('data-uid');
+    if(!uid){ c.querySelector('[data-lvl]').textContent='无 5E UUID'; return; }
+    fiveFetch(uid).then(function(j){
+      var d=j&&j.data||{}, ms=d.match_data||d.matches||[];
+      var m0=ms[0]||{}, li=m0.level_info||{};
+      // 当前 ELO = 最新一场 origin_elo + 该场 change_elo（与旧快照页 fiveParse 一致，不是上一场起始分）
+      var oe=parseFloat(m0.origin_elo||0), ce=parseFloat(li.change_elo!=null?li.change_elo:(m0.change_elo||0));
+      var cur=Math.round((oe+(isFinite(ce)?ce:0))*10)/10;
+      c.querySelector('[data-elo]').textContent=(isFinite(cur)&&cur>0)?cur.toFixed(1):'—';
+      c.querySelector('[data-lvl]').textContent=li.level_name||'—';
+      c.querySelector('[data-mw]').innerHTML=fiveRows(ms);
+      n++; $('rMsg').textContent='战绩：'+n+'/'+cards.length+' 已刷新 · '+hhmm(Date.now());
+    }).catch(function(){
+      c.querySelector('[data-lvl]').textContent='查询失败';
+      c.querySelector('[data-mw]').innerHTML=fiveRows(null,'查询失败，点「刷新战绩」重试');
+    });
+  });
+  if(manual) setTimeout(function(){},0);
+}
+
+function openAsk(i){
+  CUR=i; $('mask').classList.add('show'); $('res').classList.remove('show'); $('cpyBtn').style.display='none';
+  $('dMsg').textContent=''; $('dMsg').className='msg';
+  var a=ROSTER[i];
+  $('dTitle').textContent='申请使用 · '+a.num+' '+a.nick;
+  var needPin=(METHODS.fixed||METHODS.random);
+  // 密码「必填」只在两种情况下：全部都要、或根本没开真人批准。
+  // 任一通过 + 开了真人批准 → 密码可留空，留空即为「独立申请」（纯人工批准）。
+  var pinRequired=needPin&&(COMBINE==='all'||!METHODS.manual);
+  $('pinFld').style.display=needPin?'block':'none';
+  $('pin').value='';
+  $('pinLb').textContent=pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）';
+  $('dSub').textContent='授权方式：'+(METHODS.fixed?'固定密码 ':'')+(METHODS.random?'随机密码 ':'')+(METHODS.manual?'真人批准':'')+
+    ' · '+(COMBINE==='all'?'全部都要':'任一通过')+(pinRequired?'':' · 密码可留空');
+  $('askBtn').disabled=false; $('askBtn').textContent='提交申请';
+}
+function closeAsk(){
+  $('mask').classList.remove('show');
+  if(ES_ASK){ try{ES_ASK.close();}catch(e){} ES_ASK=null; }
+  PRIV=null; LAST_CRED=null;
+}
+function submitAsk(){
+  var pin=($('pin').value||'').trim();
+  var needPin=(METHODS.fixed||METHODS.random);
+  var pinRequired=needPin&&(COMBINE==='all'||!METHODS.manual);
+  // 必填时必须 4 位；可选时填了就得是 4 位，留空则作为「独立申请」直接送出
+  if((pinRequired||pin)&&!/^\d{4}$/.test(pin)){ $('dMsg').textContent=pin?'密码需为 4 位数字':'请输入 4 位数字'; $('dMsg').className='msg err'; return; }
+  $('askBtn').disabled=true; $('askBtn').textContent='提交中…';
+  $('dMsg').textContent='正在生成一次性密钥…'; $('dMsg').className='msg';
+  (async function(){
+    var kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+    PRIV=kp.privateKey;
+    var spki=b64s(await crypto.subtle.exportKey('spki',kp.publicKey));
+    ASK_ID='a'+Date.now()+Math.random().toString(36).slice(2,8);
+    var ask={ts:Date.now(),idx:CUR,num:ROSTER[CUR].num,pub:spki,pin:pin,status:'pending',
+             mode:(METHODS.fixed?'fixed':'')+(METHODS.random?'random':'')+(METHODS.manual?'manual':'')};
+    var r=await fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)});
+    if(!r.ok) throw new Error('提交失败 HTTP '+r.status);
+    $('dMsg').textContent=pin?'申请已送出，等待批准端处理…':'独立申请已送出（未填密码），等待机主人工批准…';
+    listenReply();
+  })().catch(function(e){ $('dMsg').textContent='出错：'+e.message; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新提交'; });
+}
+function listenReply(){
+  if(ES_ASK){ try{ES_ASK.close();}catch(e){} }
+  ES_ASK=new EventSource(FB+'/pw_state/replies/'+ASK_ID+'.json');
+  ES_ASK.addEventListener('put',onReply);
+  ES_ASK.addEventListener('patch',onReply);
+  ES_ASK.onerror=function(){ $('dMsg').textContent='实时通道断开，重新读取中…'; };
+  fbJson('replies/'+ASK_ID).then(function(v){ if(v) onReply({data:JSON.stringify({data:v})}); }).catch(function(){});
+}
+function onReply(ev){
+  var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
+  var v=d&&d.data;
+  if(!v||typeof v!=='object') return;
+  if(v.status==='denied'){ $('dMsg').textContent='申请被拒绝或口令不正确'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新申请'; return; }
+  if(v.status!=='approved'||!v.ct) return;
+  if(v.exp&&Date.now()>v.exp){ $('dMsg').textContent='凭证已过期，请重新申请'; $('dMsg').className='msg err'; return; }
+  crypto.subtle.decrypt({name:'RSA-OAEP'},PRIV,sb64(v.ct)).then(function(buf){
+    var c=JSON.parse(new TextDecoder().decode(buf));
+    LAST_CRED=c;
+    $('res').innerHTML='<div class="row"><b>steam账号</b><span>'+esc(c.u)+'</span><button class="mini" onclick="copyField(\'u\',this)">复制</button></div>'+
+      '<div class="row"><b>Steam 密码</b><span>'+esc(c.p)+'</span><button class="mini" onclick="copyField(\'p\',this)">复制</button></div>'+
+      '<div class="row"><b>5E 密码</b><span>'+esc(c.e)+'</span><button class="mini" onclick="copyField(\'e\',this)">复制</button></div>';
+    $('res').classList.add('show'); $('cpyBtn').style.display='block';
+    $('dMsg').textContent='验证通过 · 已本地解密（由 '+esc(v.by||'批准端')+' 下发）'; $('dMsg').className='msg ok';
+    fetch(FB+'/pw_state/replies/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
+    fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
+  }).catch(function(){ $('dMsg').textContent='解密失败，请重新申请'; $('dMsg').className='msg err'; });
+}
+function copyCred(){
+  if(!LAST_CRED) return;
+  var t='账号：'+LAST_CRED.u+'\n密码：'+LAST_CRED.p+'\n5E 密码：'+LAST_CRED.e;
+  navigator.clipboard.writeText(t).then(function(){ $('cpyBtn').textContent='已复制'; }).catch(function(){ $('cpyBtn').textContent='复制失败，请长按选择'; });
+}
+/* 单个复制：点哪一行的「复制」就只复制该字段（照旧版 copyField 行为） */
+function fallbackCopy(text, done){
+  var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); if(done)done(); }catch(e){}
+  document.body.removeChild(ta);
+}
+function doCopy(text, btn){
+  function done(){
+    if(!btn) return;
+    var old=btn.textContent; btn.textContent='已复制'; btn.classList.add('done');
+    setTimeout(function(){ btn.textContent=old; btn.classList.remove('done'); },1200);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+  } else { fallbackCopy(text, done); }
+}
+function copyField(k, btn){
+  if(!LAST_CRED) return;
+  doCopy(LAST_CRED[k]||'', btn);
+}
+render(); initFb(); initCool(); refreshScores(false);
+setInterval(function(){ refreshScores(false); },REFRESH_MS);
+</script>
+</body>
+</html>
