@@ -402,8 +402,8 @@ function ptrHide(){ document.getElementById('ptr').className=''; }
 function ptrRefresh(){
   if(PTR_BUSY) return; PTR_BUSY=true;
   ptrSet('<span class="spin"></span>正在刷新…', true);
-  refreshScores(false); loadCooldowns(); loadLends();
-  setTimeout(function(){ ptrHide(); PTR_BUSY=false; }, 1800);
+  // 整页重载：名单、战绩、冷却、占用状态全部重新拉取（也顺便拿到最新页面版本）
+  setTimeout(function(){ location.reload(); }, 500);
 }
 document.addEventListener('touchstart', function(e){
   if(PTR_BUSY || window.scrollY>2 || e.touches.length!==1) return;
