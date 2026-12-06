@@ -61,6 +61,8 @@ td.minus{color:#d9534f}
 .card-act{display:flex;justify-content:flex-end;margin-top:10px;border-top:1px solid #eef1f5;padding-top:9px}
 .borrow{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-weight:600}
 .borrow:active{background:#eef4ff}
+.borrow.lent{border-color:#d6dde5;background:#f2f4f7;color:#9aa7b4;cursor:not-allowed;font-weight:500}
+.lenttag{display:inline-block;font-size:10.5px;font-weight:700;color:#b13c38;background:#fdeaea;border:1px solid #f0c4c2;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .note{color:var(--sub);font-size:12px;text-align:center;margin-top:22px;line-height:1.8}
 @media(max-width:480px){th,td{padding:6px 5px;font-size:12px}.elo{font-size:18px}.uname{font-size:14px}}
 /* 申请弹窗（功能保留，样式跟随旧版配色） */
@@ -115,7 +117,7 @@ td.minus{color:#d9534f}
 </div>
 
 <script>
-/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"9530","nick":"我纯新手别喷我","eid":"我纯新手别喷我","uid":"6ef706f3-ecc4-11f1-bdac-0c42a12fdeae","place":1293.5,"cool":1796225521013},{"idx":1,"num":"4604","nick":"别骂我了哥我新手","eid":"别骂我了哥我新手","uid":"6e24e8a0-ecc4-11f1-bdac-0c42a12fdeae","place":1377.4,"cool":1796505362125},{"idx":2,"num":"2409","nick":"第一次打cs不会玩","eid":"第一次打cs不会玩","uid":"70f6be84-ecc4-11f1-bdac-0c42a12fdeae","place":1452.3,"cool":1796505408034},{"idx":3,"num":"5309","nick":"孙笑川夭皇","eid":"孙笑川夭皇","uid":"751a3f4d-ecc4-11f1-bdac-0c42a12fdeae","place":1476.2,"cool":0},{"idx":4,"num":"3607","nick":"糕10枣苗的猪咪","eid":"糕10枣苗的猪咪","uid":"7549264b-ecc4-11f1-bdac-0c42a12fdeae","place":1310.2,"cool":0},{"idx":5,"num":"3364","nick":"特朗铺抄搞10枣苗","eid":"特朗铺抄搞10枣苗","uid":"74ab38bb-ecc4-11f1-bdac-0c42a12fdeae","place":1248.4,"cool":0},{"idx":6,"num":"5374","nick":"马架蛋爱玩跳棋","eid":"马架蛋爱玩跳棋","uid":"76c45c53-ecc4-11f1-bdac-0c42a12fdeae","place":1411.2,"cool":1796485998546},{"idx":7,"num":"5874","nick":"有钱票仓没钱麦匹","eid":"有钱票仓没钱麦匹","uid":"7c5dcf17-ecc4-11f1-bdac-0c42a12fdeae","place":1531.5,"cool":1796485999131},{"idx":8,"num":"0342","nick":"爱吃黑肉的棒猪妞","eid":"爱吃黑肉的棒猪妞","uid":"ff40f438-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":9,"num":"7447","nick":"ID用户1127TXCFqcgR","eid":"ID用户1127TXCFqcgR","uid":"ffd0950c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":10,"num":"7402","nick":"ID用户11273EMst7Gz","eid":"ID用户11273EMst7Gz","uid":"ff45a44c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":11,"num":"4250","nick":"想吸搞事早苗猪咪","eid":"想吸搞事早苗猪咪","uid":"00613690-ea4b-11f1-bdac-0c42a12fdeae","place":1499.8,"cool":0}];/*__ROSTER_END__*/
+/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"9530","nick":"我纯新手别喷我","eid":"我纯新手别喷我","uid":"6ef706f3-ecc4-11f1-bdac-0c42a12fdeae","place":1293.5,"cool":1796225521013},{"idx":1,"num":"4604","nick":"别骂我了哥我新手","eid":"别骂我了哥我新手","uid":"6e24e8a0-ecc4-11f1-bdac-0c42a12fdeae","place":1377.4,"cool":1796505362125},{"idx":2,"num":"2409","nick":"第一次打cs不会玩","eid":"第一次打cs不会玩","uid":"70f6be84-ecc4-11f1-bdac-0c42a12fdeae","place":1452.3,"cool":0},{"idx":3,"num":"5309","nick":"孙笑川夭皇","eid":"孙笑川夭皇","uid":"751a3f4d-ecc4-11f1-bdac-0c42a12fdeae","place":1476.2,"cool":0},{"idx":4,"num":"3607","nick":"糕10枣苗的猪咪","eid":"糕10枣苗的猪咪","uid":"7549264b-ecc4-11f1-bdac-0c42a12fdeae","place":1310.2,"cool":0},{"idx":5,"num":"3364","nick":"特朗铺抄搞10枣苗","eid":"特朗铺抄搞10枣苗","uid":"74ab38bb-ecc4-11f1-bdac-0c42a12fdeae","place":1248.4,"cool":0},{"idx":6,"num":"5374","nick":"马架蛋爱玩跳棋","eid":"马架蛋爱玩跳棋","uid":"76c45c53-ecc4-11f1-bdac-0c42a12fdeae","place":1411.2,"cool":1796485998546},{"idx":7,"num":"5874","nick":"有钱票仓没钱麦匹","eid":"有钱票仓没钱麦匹","uid":"7c5dcf17-ecc4-11f1-bdac-0c42a12fdeae","place":1531.5,"cool":1796485999131},{"idx":8,"num":"0342","nick":"爱吃黑肉的棒猪妞","eid":"爱吃黑肉的棒猪妞","uid":"ff40f438-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":9,"num":"7447","nick":"ID用户1127TXCFqcgR","eid":"ID用户1127TXCFqcgR","uid":"ffd0950c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":10,"num":"7402","nick":"ID用户11273EMst7Gz","eid":"ID用户11273EMst7Gz","uid":"ff45a44c-ea4a-11f1-bdac-0c42a12fdeae","place":null,"cool":0},{"idx":11,"num":"4250","nick":"想吸搞事早苗猪咪","eid":"想吸搞事早苗猪咪","uid":"00613690-ea4b-11f1-bdac-0c42a12fdeae","place":1499.8,"cool":0}];/*__ROSTER_END__*/
 var FB = 'https://steam-pwd-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
 var FIVE = 'https://gate.5eplay.com';
 var REFRESH_MS = 30 * 60 * 1000;
@@ -147,7 +149,9 @@ function render(){
   $('cnt').textContent=ROSTER.length;
   $('cards').innerHTML = ROSTER.map(function(a,i){
     var tag = a.place ? '<span class="placetag" title="已完成5场定级赛">已完成定级('+esc(a.place)+')</span>' : '';
-    return '<div class="card" data-i="'+i+'" data-uid="'+esc(a.uid)+'" data-cool="'+(a.cool||0)+'">'+
+    var occupied = !!a.lent;
+    if(occupied) tag += '<span class="lenttag" title="该账号已被占用，不支持申请">被占用</span>';
+    return '<div class="card" data-i="'+i+'" data-uid="'+esc(a.uid)+'" data-cool="'+(a.cool||0)+'" data-lent="'+(occupied?1:0)+'">'+
       '<div class="chead"><div class="cwho">'+
         '<span class="num">'+esc(a.num)+'</span>'+
         '<span class="uname">'+esc(a.nick)+'</span>'+
@@ -157,7 +161,7 @@ function render(){
       '<div class="score"><div class="elo" data-elo>—</div><div class="lvl" data-lvl>战绩查询中…</div></div></div>'+
       '<div class="mwrap" data-mw>'+fiveRows(null,'查询中…')+'</div>'+
       '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
-      '<div class="card-act"><button class="borrow" onclick="openAsk('+i+')">申请使用</button></div></div>';
+      '<div class="card-act">'+(occupied?'<button class="borrow lent" disabled title="该账号已被占用">已被占用 · 不可申请</button>':'<button class="borrow" onclick="openAsk('+i+')">申请使用</button>')+'</div></div>';
   }).join('');
 }
 function coolClock(ts){
@@ -179,6 +183,35 @@ function applyCooldowns(obj){
   });
 }
 function loadCooldowns(){ fbJson('cooldowns').then(applyCooldowns).catch(function(){}); }
+function applyLends(obj){
+  if(!obj || typeof obj!=='object') return;
+  document.querySelectorAll('.card').forEach(function(c){
+    var i=c.getAttribute('data-i');
+    if(i===null || !Object.prototype.hasOwnProperty.call(obj,i)) return;
+    var occupied=Number(obj[i])===1;
+    c.setAttribute('data-lent',occupied?'1':'0');
+    var head=c.querySelector('.cwho'), old=head.querySelector('.lenttag');
+    if(old) old.parentNode.removeChild(old);
+    if(occupied){
+      var s=document.createElement('span'); s.className='lenttag'; s.title='该账号已被占用，不支持申请';
+      s.textContent='被占用'; head.appendChild(s);
+    }
+    var btn=c.querySelector('.borrow');
+    if(btn){
+      if(occupied){
+        if(!btn.classList.contains('lent')){
+          btn.className='borrow lent'; btn.disabled=true; btn.title='该账号已被占用';
+          btn.textContent='已被占用 · 不可申请'; btn.removeAttribute('onclick');
+        }
+      } else if(btn.classList.contains('lent')){
+        btn.className='borrow'; btn.disabled=false; btn.title='';
+        btn.textContent='申请使用'; btn.setAttribute('onclick','openAsk('+i+')');
+      }
+    }
+    if(ROSTER[Number(i)]) ROSTER[Number(i)].lent=occupied;
+  });
+}
+function loadLends(){ fbJson('lends').then(applyLends).catch(function(){}); }
 function initCool(){
   setInterval(function(){
     document.querySelectorAll('.card').forEach(function(c){
@@ -188,12 +221,14 @@ function initCool(){
     });
   },1000);
   loadCooldowns();
+  loadLends();
   setInterval(loadCooldowns,60000);
+  setInterval(loadLends,60000);
   try{
     var ces=new EventSource(FB+'/pw_state/cooldowns.json');
-    ces.onmessage=function(){ loadCooldowns(); };
-    ces.addEventListener('put',function(){ loadCooldowns(); });
-    ces.addEventListener('patch',function(){ loadCooldowns(); });
+    ces.onmessage=function(){ loadCooldowns(); loadLends(); };
+    ces.addEventListener('put',function(){ loadCooldowns(); loadLends(); });
+    ces.addEventListener('patch',function(){ loadCooldowns(); loadLends(); });
   }catch(e){}
 }
 function fiveFetch(uid){
@@ -247,6 +282,7 @@ function refreshScores(manual){
 }
 
 function openAsk(i){
+  if(ROSTER[i] && ROSTER[i].lent){ alert('该账号已被占用，不支持申请'); return; }
   CUR=i; $('mask').classList.add('show'); $('res').classList.remove('show'); $('cpyBtn').style.display='none';
   $('dMsg').textContent=''; $('dMsg').className='msg';
   var a=ROSTER[i];
@@ -310,7 +346,7 @@ function onReply(ev){
       '<div class="row"><b>Steam 密码</b><span>'+esc(c.p)+'</span><button class="mini" onclick="copyField(\'p\',this)">复制</button></div>'+
       '<div class="row"><b>5E 密码</b><span>'+esc(c.e)+'</span><button class="mini" onclick="copyField(\'e\',this)">复制</button></div>';
     $('res').classList.add('show'); $('cpyBtn').style.display='block';
-    $('dMsg').textContent='验证通过 · 已本地解密（由 '+esc(v.by||'批准端')+' 下发）'; $('dMsg').className='msg ok';
+    $('dMsg').textContent='已通过'; $('dMsg').className='msg ok';
     fetch(FB+'/pw_state/replies/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
     fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
   }).catch(function(){ $('dMsg').textContent='解密失败，请重新申请'; $('dMsg').className='msg err'; });
