@@ -64,6 +64,12 @@ td.minus{color:#d9534f}
 .borrow.lent{border-color:#d6dde5;background:#f2f4f7;color:#9aa7b4;cursor:not-allowed;font-weight:500}
 .lenttag{display:inline-block;font-size:10.5px;font-weight:700;color:#b13c38;background:#fdeaea;border:1px solid #f0c4c2;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .note{color:var(--sub);font-size:12px;text-align:center;margin-top:22px;line-height:1.8}
+/* 下拉刷新 */
+#ptr{position:fixed;left:0;right:0;top:0;z-index:120;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 2px 10px rgba(15,23,42,.07);font-size:13px;color:var(--sub);transition:height .18s}
+#ptr.show{height:48px}
+#ptr.fire{color:var(--accent);font-weight:700}
+#ptr .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin-right:7px;animation:ptrspin .7s linear infinite;vertical-align:-3px}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 @media(max-width:480px){th,td{padding:6px 5px;font-size:12px}.elo{font-size:18px}.uname{font-size:14px}}
 /* 申请弹窗（功能保留，样式跟随旧版配色） */
 .mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99;align-items:center;justify-content:center;padding:18px}
@@ -91,6 +97,7 @@ td.minus{color:#d9534f}
 </style>
 </head>
 <body>
+<div id="ptr"><span id="ptrTxt">↓ 下拉刷新</span></div>
 <div class="wrap">
   <h1>Steam 账号清单 <span class="fbbar checking" id="fbBar"><span class="dot"></span><span id="fbText">云端连接中</span></span></h1>
   <div class="sub">仅 B 类账号 · 点「申请使用」由机主批准后下发凭证<br>战绩由本页自行查询 · 每 30 分钟自动刷新 · 冷却结束时间从 Firebase 实时同步</div>
@@ -190,11 +197,12 @@ function applyLends(obj){
     if(i===null || !Object.prototype.hasOwnProperty.call(obj,i)) return;
     var occupied=Number(obj[i])===1;
     c.setAttribute('data-lent',occupied?'1':'0');
-    var head=c.querySelector('.cwho'), old=head.querySelector('.lenttag');
+    var cat=c.querySelector('.cat-B'), old=c.querySelector('.lenttag');
     if(old) old.parentNode.removeChild(old);
-    if(occupied){
+    if(occupied && cat){
       var s=document.createElement('span'); s.className='lenttag'; s.title='该账号已被占用，不支持申请';
-      s.textContent='被占用'; head.appendChild(s);
+      s.textContent='被占用';
+      if(cat.nextSibling) cat.parentNode.insertBefore(s, cat.nextSibling); else cat.parentNode.appendChild(s);
     }
     var btn=c.querySelector('.borrow');
     if(btn){
@@ -377,6 +385,39 @@ function copyField(k, btn){
   if(!LAST_CRED) return;
   doCopy(LAST_CRED[k]||'', btn);
 }
+/* ---- 下拉刷新（触屏：页面在顶部时下拉超过阈值触发）---- */
+var PTR_START=null, PTR_PULLING=false, PTR_BUSY=false;
+function ptrSet(txt, fire){
+  var e=document.getElementById('ptr');
+  document.getElementById('ptrTxt').innerHTML=txt;
+  e.className='show'+(fire?' fire':'');
+}
+function ptrHide(){ document.getElementById('ptr').className=''; }
+function ptrRefresh(){
+  if(PTR_BUSY) return; PTR_BUSY=true;
+  ptrSet('<span class="spin"></span>正在刷新…', true);
+  refreshScores(false); loadCooldowns(); loadLends();
+  setTimeout(function(){ ptrHide(); PTR_BUSY=false; }, 1800);
+}
+document.addEventListener('touchstart', function(e){
+  if(PTR_BUSY || window.scrollY>2 || e.touches.length!==1) return;
+  PTR_START=e.touches[0].clientY; PTR_PULLING=true;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if(!PTR_PULLING || PTR_START===null) return;
+  var d=e.touches[0].clientY-PTR_START;
+  if(d<=0){ ptrHide(); return; }
+  if(e.cancelable) e.preventDefault();
+  ptrSet(d>=70?'↑ 松开刷新':'↓ 下拉刷新', d>=70);
+}, {passive:false});
+document.addEventListener('touchend', function(){
+  if(!PTR_PULLING) return;
+  PTR_PULLING=false;
+  var e=document.getElementById('ptr');
+  if(e.classList.contains('fire')) ptrRefresh(); else ptrHide();
+  PTR_START=null;
+}, {passive:true});
+
 render(); initFb(); initCool(); refreshScores(false);
 setInterval(function(){ refreshScores(false); },REFRESH_MS);
 </script>
