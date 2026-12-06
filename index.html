@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>账号清单</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADlElEQVR42u1bvWoVQRTOG+wj3Cewt9vGB/ABhFtq7wNsZyNyLSQWCoHYiEVAsBAtLohcIRiXiKJgyCKJGhPIlYiI1bjfshsOw/7Mmb+dG2bhK0L2zpzzzfmdmV1bi098vD6XsteTEmkHJhdN2aTEtMRGibyEUERe/wa/TVZV6XmbcpdvvRHXHuy2Av/rIGQePBm14lmJJRX+xuYHcX/+Vbz4eCKOz/4pAe/iN/itRMSyniMJWnGs5qPFN7F//EdZ6S5gDIyFMYMjog5cBVWcs9JcYGyJCMydjqX8rBHk6r0dp4q3EYE5CREz3yZ/HuBuP9/3prgMzC0FysSH8nkTzRd7y9GUbwAZSPbInZFAlYf52QhwtgBZiEvYJyFk5b2Q0Ph8qMp3kDC3Gu3hZyErT0kgMWFmI89Xg4UQ8DiBkWSH1MTvi7FTnYUUWWjFg7rUrHxq1ZRvQOJBprP6VW3vs8JzUTGS3iFhrz7q7lVVvgHpHTLnq4+uDS0s7eshAFrbsTII2wrqjQfW6iPqSs1J60YICBrZCqbKRY+qsFItPogxSMCcSsVRbf7Vyyomi3eu3NkWjL0+MUZghZxk/mTQ/OHHGu2oMkCabysg22vTPgKwE1sFLZVBOaYvY+vd0eD47w/OKmt5tvtTbC4OxePt79Xfb4tf4vD0L4sA6FTPvdFHQK5qolK5yUZXdQnFMP96KTDe6cPWzpFydiHZIO8joHqJOaAW2twMK3v3ZTGouAzVmNLM3XdiU5n1GAQs9k7ZilPARYbcgrjspLPzU83/Nl3AVHlKgmI9kBoTYCsIfv7x24ryKu5gnQAbafDhqwOrBABdgdE6AaaFEIKebeWb7OCFANNSGHndBQFAW0B0QoBJM+RKeQDWxSWAlQZN22FUeS4JaAuGvWmQWwiZwjUBcC9WIcQthUMnQK4JVEthVjMUMgFooHSaIVY7bNqj+4wBqu0wa0PEFCodny5gYewNEZ0tMROgYHGh/LrkwspbYrqboqG5gWz+3E1Rr4citq0A+wm0CtQ6HPF5MAJhbcYCuQJkH4z0WQFMNnv6pfOioy5QRqOpMsX1MtLT4K19NNZ1ODpU74eADnkz4+Nx0y0wn4Csxsfj8gUJUkkFD0nW1PSWyPkVGZ3ND9+AjNauyMjFEQa/+eST9SBoC5CNLJKdS1Lxmly8KBmvysbL0vG6fPxgIn4yEz+aip/NxQ8n46ez8bmIz3+eAKQ45ezU2AAAAABJRU5ErkJggg==">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADlElEQVR42u1bvWoVQRTOG+wj3Cewt9vGB/ABhFtq7wNsZyNyLSQWCoHYiEVAsBAtLohcIRiXiKJgyCKJGhPIlYiI1bjfshsOw/7Mmb+dG2bhK0L2zpzzzfmdmV1bi098vD6XsteTEmkHJhdN2aTEtMRGibyEUERe/wa/TVZV6XmbcpdvvRHXHuy2Av/rIGQePBm14lmJJRX+xuYHcX/+Vbz4eCKOz/4pAe/iN/itRMSyniMJWnGs5qPFN7F//EdZ6S5gDIyFMYMjog5cBVWcs9JcYGyJCMydjqX8rBHk6r0dp4q3EYE5CREz3yZ/HuBuP9/3prgMzC0FysSH8nkTzRd7y9GUbwAZSPbInZFAlYf52QhwtgBZiEvYJyFk5b2Q0Ph8qMp3kDC3Gu3hZyErT0kgMWFmI89Xg4UQ8DiBkWSH1MTvi7FTnYUUWWjFg7rUrHxq1ZRvQOJBprP6VW3vs8JzUTGS3iFhrz7q7lVVvgHpHTLnq4+uDS0s7eshAFrbsTII2wrqjQfW6iPqSs1J60YICBrZCqbKRY+qsFItPogxSMCcSsVRbf7Vyyomi3eu3NkWjL0+MUZghZxk/mTQ/OHHGu2oMkCabysg22vTPgKwE1sFLZVBOaYvY+vd0eD47w/OKmt5tvtTbC4OxePt79Xfb4tf4vD0L4sA6FTPvdFHQK5qolK5yUZXdQnFMP96KTDe6cPWzpFydiHZIO8joHqJOaAW2twMK3v3ZTGouAzVmNLM3XdiU5n1GAQs9k7ZilPARYbcgrjspLPzU83/Nl3AVHlKgmI9kBoTYCsIfv7x24ryKu5gnQAbafDhqwOrBABdgdE6AaaFEIKebeWb7OCFANNSGHndBQFAW0B0QoBJM+RKeQDWxSWAlQZN22FUeS4JaAuGvWmQWwiZwjUBcC9WIcQthUMnQK4JVEthVjMUMgFooHSaIVY7bNqj+4wBqu0wa0PEFCodny5gYewNEZ0tMROgYHGh/LrkwspbYrqboqG5gWz+3E1Rr4citq0A+wm0CtQ6HPF5MAJhbcYCuQJkH4z0WQFMNnv6pfOioy5QRqOpMsX1MtLT4K19NNZ1ODpU74eADnkz4+Nx0y0wn4Csxsfj8gUJUkkFD0nW1PSWyPkVGZ3ND9+AjNauyMjFEQa/+eST9SBoC5CNLJKdS1Lxmly8KBmvysbL0vG6fPxgIn4yEz+aip/NxQ8n46ez8bmIz3+eAKQ45ezU2AAAAABJRU5ErkJggg==">
@@ -432,26 +433,28 @@ function copyField(k, btn){
   doCopy(LAST_CRED[k]||'', btn);
 }
 /* ---- 主题切换：跟随系统 / 手动浅色 / 手动深色，记忆到 localStorage ---- */
-function currentTheme(){
-  var s=localStorage.getItem('mc_theme');
-  if(s==='light'||s==='dark') return s;
-  return (window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+/* 系统偏好：没手动选过时，绝不写 data-theme —— 让 CSS @media(prefers-color-scheme) 原生接管 */
+function sysDark(){ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches); }
+function savedTheme(){ var s=localStorage.getItem('mc_theme'); return (s==='light'||s==='dark')?s:null; }
+function effectiveTheme(){ return savedTheme() || (sysDark()?'dark':'light'); }
+function paintBtn(){
+  var b=document.getElementById('themeBtn');
+  if(b) b.textContent = (effectiveTheme()==='dark')?'☀️':'🌙';
 }
 function applyTheme(){
-  var t=currentTheme();
-  document.documentElement.setAttribute('data-theme', t);
-  var b=document.getElementById('themeBtn');
-  if(b) b.textContent = (t==='dark')?'☀️':'🌙';
+  var s=savedTheme();
+  if(s) document.documentElement.setAttribute('data-theme', s);   // 手动选择：写死
+  else document.documentElement.removeAttribute('data-theme');     // 跟随系统：交给 CSS 媒体查询
+  paintBtn();
 }
 function toggleTheme(){
-  var next=(currentTheme()==='dark')?'light':'dark';
-  localStorage.setItem('mc_theme', next);
+  localStorage.setItem('mc_theme', effectiveTheme()==='dark'?'light':'dark');
   applyTheme();
 }
 applyTheme();
 if(window.matchMedia){
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
-  var onSys=function(){ if(!localStorage.getItem('mc_theme')) applyTheme(); };
+  var onSys=function(){ if(!savedTheme()) paintBtn(); };  // 配色由 CSS 自动跟随，这里只更新按钮图标
   if(mq.addEventListener) mq.addEventListener('change', onSys);
   else if(mq.addListener) mq.addListener(onSys);
 }
