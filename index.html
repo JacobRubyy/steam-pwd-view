@@ -175,7 +175,7 @@ td.minus{color:var(--err)}
 var FB = 'https://steam-pwd-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
 var FIVE = 'https://gate.5eplay.com';
 var REFRESH_MS = 30 * 60 * 1000;
-var METHODS = {fixed:true,random:false,manual:true}, COMBINE = 'any';
+var METHODS = {fixed:true,random:false,manual:true}, COMBINE = 'any', NO_APPROVE=false;
 var ES_ASK = null, ASK_ID = '', PRIV = null, CUR = -1, LAST_CRED = null, PIN_OK = false;
 
 function $(id){ return document.getElementById(id); }
@@ -196,6 +196,7 @@ function initFb(){
   }catch(e){}
   fbJson('auth/methods').then(function(v){ if(v&&typeof v==='object') METHODS=v; }).catch(function(){});
   fbJson('auth/combine').then(function(v){ if(v==='any'||v==='all') COMBINE=v; }).catch(function(){});
+  fbJson('auth/noApprove').then(function(v){ NO_APPROVE=!!(v&&v.enabled); }).catch(function(){});
   setInterval(function(){ fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); }); },30000);
 }
 
@@ -361,10 +362,10 @@ function openAsk(i){
   var needPin=(METHODS.fixed||METHODS.random);
   // 密码「必填」只在两种情况下：全部都要、或根本没开真人批准。
   // 任一通过 + 开了真人批准 → 密码可留空，留空即为「独立申请」（纯人工批准）。
-  var pinRequired=needPin&&(COMBINE==='all'||!METHODS.manual);
-  $('pinFld').style.display=needPin?'block':'none';
+  var pinRequired=!NO_APPROVE && needPin&&(COMBINE==='all'||!METHODS.manual);
+  $('pinFld').style.display=(needPin&&!NO_APPROVE)?'block':'none';
   $('pin').value='';
-  $('pinLb').textContent=pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）';
+  $('pinLb').textContent=NO_APPROVE?'无需审批 · 点提交直接下发账号密码':(pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）');
   $('dSub').textContent='授权方式：'+(METHODS.fixed?'固定密码 ':'')+(METHODS.random?'随机密码 ':'')+(METHODS.manual?'真人批准':'')+
     ' · '+(COMBINE==='all'?'全部都要':'任一通过')+(pinRequired?'':' · 密码可留空');
   $('askBtn').disabled=false; $('askBtn').textContent='提交申请';
@@ -377,7 +378,7 @@ function closeAsk(){
 function submitAsk(){
   var pin=($('pin').value||'').trim();
   var needPin=(METHODS.fixed||METHODS.random);
-  var pinRequired=needPin&&(COMBINE==='all'||!METHODS.manual);
+  var pinRequired=!NO_APPROVE && needPin&&(COMBINE==='all'||!METHODS.manual);
   // 必填时必须 4 位；可选时填了就得是 4 位，留空则作为「独立申请」直接送出
   if((pinRequired||pin)&&!/^\d{4}$/.test(pin)){ $('dMsg').textContent=pin?'密码需为 4 位数字':'请输入 4 位数字'; $('dMsg').className='msg err'; return; }
   $('askBtn').disabled=true; $('askBtn').textContent='提交中…';
@@ -395,7 +396,7 @@ function submitAsk(){
              mode:(METHODS.fixed?'fixed':'')+(METHODS.random?'random':'')+(METHODS.manual?'manual':'')};
     var r=await fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)});
     if(!r.ok) throw new Error('提交失败 HTTP '+r.status);
-    $('dMsg').textContent=pin?'申请已送出，等待批准端处理…':'独立申请已送出（未填密码），等待机主人工批准…';
+    $('dMsg').textContent=NO_APPROVE?'正在直接下发账号密码，请稍候…':(pin?'申请已送出，等待批准端处理…':'独立申请已送出（未填密码），等待机主人工批准…');
     listenReply();
   })().catch(function(e){ $('dMsg').textContent='出错：'+e.message; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新提交'; });
 }
