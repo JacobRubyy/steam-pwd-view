@@ -100,7 +100,7 @@ td.minus{color:#d9534f}
 <div id="ptr"><span id="ptrTxt">↓ 下拉刷新</span></div>
 <div class="wrap">
   <h1>Steam 账号清单 <span class="fbbar checking" id="fbBar"><span class="dot"></span><span id="fbText">云端连接中</span></span></h1>
-  <div class="sub">仅 B 类账号 · 点「申请使用」由机主批准后下发凭证<br>战绩由本页自行查询 · 每 30 分钟自动刷新 · 冷却结束时间从 Firebase 实时同步</div>
+  <div class="sub">仅 B 类账号 · 点「使用」由机主批准后下发凭证<br>战绩由本页自行查询 · 每 30 分钟自动刷新 · 冷却结束时间从 Firebase 实时同步</div>
   <div class="rbar">
     <span class="rtxt" id="rMsg">战绩：等待刷新</span>
     <button class="rbtn" onclick="refreshScores(true)">刷新战绩</button>
@@ -112,7 +112,7 @@ td.minus{color:#d9534f}
 
 <div class="mask" id="mask">
   <div class="dlg">
-    <h3 id="dTitle">申请使用</h3>
+    <h3 id="dTitle">使用</h3>
     <div class="dsub" id="dSub">读取授权方式…</div>
     <div class="fld" id="pinFld" style="display:none"><label for="pin" id="pinLb">分享密码（4 位数字）</label><input id="pin" type="text" inputmode="numeric" maxlength="4" placeholder="····"></div>
     <button class="ask" id="askBtn" onclick="submitAsk()">提交申请</button>
@@ -168,7 +168,7 @@ function render(){
       '<div class="score"><div class="elo" data-elo>—</div><div class="lvl" data-lvl>战绩查询中…</div></div></div>'+
       '<div class="mwrap" data-mw>'+fiveRows(null,'查询中…')+'</div>'+
       '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
-      '<div class="card-act">'+(occupied?'<button class="borrow lent" disabled title="该账号已被占用">已被占用 · 不可申请</button>':'<button class="borrow" onclick="openAsk('+i+')">申请使用</button>')+'</div></div>';
+      '<div class="card-act">'+(occupied?'<button class="borrow lent" disabled title="该账号已被占用">已被占用 · 不可申请</button>':'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
   }).join('');
 }
 function coolClock(ts){
@@ -213,7 +213,7 @@ function applyLends(obj){
         }
       } else if(btn.classList.contains('lent')){
         btn.className='borrow'; btn.disabled=false; btn.title='';
-        btn.textContent='申请使用'; btn.setAttribute('onclick','openAsk('+i+')');
+        btn.textContent='使用'; btn.setAttribute('onclick','openAsk('+i+')');
       }
     }
     if(ROSTER[Number(i)]) ROSTER[Number(i)].lent=occupied;
@@ -294,7 +294,7 @@ function openAsk(i){
   CUR=i; $('mask').classList.add('show'); $('res').classList.remove('show'); $('cpyBtn').style.display='none';
   $('dMsg').textContent=''; $('dMsg').className='msg';
   var a=ROSTER[i];
-  $('dTitle').textContent='申请使用 · '+a.num+' '+a.nick;
+  $('dTitle').textContent='使用 · '+a.num+' '+a.nick;
   var needPin=(METHODS.fixed||METHODS.random);
   // 密码「必填」只在两种情况下：全部都要、或根本没开真人批准。
   // 任一通过 + 开了真人批准 → 密码可留空，留空即为「独立申请」（纯人工批准）。
