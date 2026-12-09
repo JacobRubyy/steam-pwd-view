@@ -236,6 +236,7 @@ function ackChangelog(){
   try{ localStorage.setItem('client_changelog_seen',CLIENT_VERSION); }catch(e){}
   $('logMask').classList.remove('show');
 }
+initChangelog();   // 放在其他初始化前，避免后面的脚本报错导致弹窗不出现
 function b64s(buf){ var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s); }
 function sb64(s){ var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a; }
 function pad(n){ return ('0'+n).slice(-2); }
@@ -625,7 +626,7 @@ document.addEventListener('touchend', function(){
   PTR_START=null;
 }, {passive:true});
 
-render(); initFb(); initCool(); loadRoster(); refreshScores(false); initChangelog();
+render(); initFb(); initCool(); loadRoster(); refreshScores(false);
 setInterval(function(){ refreshScores(false); },REFRESH_MS);
 </script>
 </body>
