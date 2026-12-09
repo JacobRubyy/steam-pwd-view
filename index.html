@@ -106,6 +106,7 @@ td.minus{color:var(--err)}
 .coolbar.on{background:var(--card)4e6;border-color:var(--cool-border);color:var(--warm-text)}
 .coolbar.on .cool-val{font-weight:700;color:var(--cool-text)}
 .coolbar.done{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text)}
+.coolbar.pending{background:#fff7e6;border-color:#fcd34d;color:#b45309}
 .card-act{display:flex;justify-content:flex-end;margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
 .borrow{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-weight:600}
 .borrow:active{background:var(--accent-soft)}
@@ -177,6 +178,12 @@ var FIVE = 'https://gate.5eplay.com';
 var REFRESH_MS = 30 * 60 * 1000;
 var METHODS = {fixed:true,random:false,manual:true}, COMBINE = 'any', NO_APPROVE=false;
 var ES_ASK = null, ASK_ID = '', PRIV = null, CUR = -1, LAST_CRED = null, PIN_OK = false;
+// 本机客户端身份：同一设备可重复获取自己占用过的账号；换设备无法获取
+var CLIENT_ID = (function(){ try{ var v=localStorage.getItem('client_uid'); if(!v){ v='c'+Date.now()+Math.random().toString(36).slice(2,8); localStorage.setItem('client_uid',v); } return v; }catch(e){ return 'c'+Date.now(); } })();
+var MY_LENDS = (function(){ try{ return JSON.parse(localStorage.getItem('my_lends_v1')||'{}'); }catch(e){ return {}; } })();
+var COOL_DONE = {};
+function markMine(idx){ MY_LENDS[String(idx)]=1; try{ localStorage.setItem('my_lends_v1',JSON.stringify(MY_LENDS)); }catch(e){} }
+function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
@@ -232,66 +239,76 @@ function render(){
       '<div class="score"><div class="elo" data-elo>—</div><div class="lvl" data-lvl>战绩查询中…</div></div></div>'+
       '<div class="mwrap" data-mw>'+fiveRows(null,'查询中…')+'</div>'+
       '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
-      '<div class="card-act">'+(occupied?'<button class="borrow lent" disabled title="该账号已被占用">已被占用 · 不可申请</button>':'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
+      '<div class="card-act">'+(occupied?(isMine(i)?'<button class="borrow" onclick="openAsk('+i+')">再次获取</button>':'<button class="borrow lent" disabled title="该账号已被其他设备占用">已被占用 · 不可申请</button>'):'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
   }).join('');
 }
-function coolClock(ts){
-  if(!ts){ return ['未冷却','',0]; }
-  var left=ts-Date.now();
-  if(left<=0) return ['罚时结束 · '+hhmm(ts),'done',left];
-  var m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
-  return ['冷却中 '+m+':'+pad(s)+' · '+hhmm(ts)+' 结束','on',left];
+function coolClock(ts, doneAt, credit){
+  ts=Number(ts)||0; doneAt=Number(doneAt)||0;
+  if(ts>Date.now()){
+    var left=ts-Date.now(), m=Math.floor(left/60000), s=Math.floor((left%60000)/1000);
+    return ['正在冷却 '+m+':'+pad(s)+' · '+hhmm(ts)+' 结束','on',left];
+  }
+  if(doneAt>0) return ['冷却完成 · '+hhmm(doneAt),'done',0];
+  if(credit) return ['冷却未开始','pending',0];
+  return ['冷却未开始','',0];
+}
+function applyCoolState(){
+  document.querySelectorAll('.card').forEach(function(c){
+    var i=c.getAttribute('data-i');
+    if(i===null) return;
+    var t=Number(c.getAttribute('data-cool'))||0;
+    var done=Number(COOL_DONE[i])||0;
+    var row=ROSTER[Number(i)]||{};
+    var r=coolClock(t,done,row.credit), bar=c.querySelector('[data-coolbar]');
+    if(!bar) return;
+    bar.className='coolbar '+r[1]; bar.querySelector('[data-coolval]').textContent=r[0];
+  });
 }
 function applyCooldowns(obj){
   if(!obj || typeof obj!=='object') return;
   document.querySelectorAll('.card').forEach(function(c){
     var i=c.getAttribute('data-i');
     if(i===null || !Object.prototype.hasOwnProperty.call(obj,i)) return;
-    var t=Number(obj[i])||0;
-    c.setAttribute('data-cool',t);
-    var r=coolClock(t), bar=c.querySelector('[data-coolbar]');
-    bar.className='coolbar '+r[1]; bar.querySelector('[data-coolval]').textContent=r[0];
+    c.setAttribute('data-cool',Number(obj[i])||0);
   });
+  applyCoolState();
 }
-function loadCooldowns(){ fbJson('cooldowns').then(applyCooldowns).catch(function(){}); }
+function applyCoolDone(obj){ COOL_DONE=(obj&&typeof obj==='object')?obj:{}; applyCoolState(); }
+function loadCooldowns(){
+  Promise.all([fbJson('cooldowns').catch(function(){return {};}),fbJson('cooldownDone').catch(function(){return {};})])
+    .then(function(r){ applyCooldowns(r[0]); applyCoolDone(r[1]); });
+}
 function applyLends(obj){
   if(!obj || typeof obj!=='object') return;
   document.querySelectorAll('.card').forEach(function(c){
     var i=c.getAttribute('data-i');
     if(i===null || !Object.prototype.hasOwnProperty.call(obj,i)) return;
-    var occupied=Number(obj[i])===1;
+    var occupied=Number(obj[i])===1, mine=occupied&&isMine(i);
     c.setAttribute('data-lent',occupied?'1':'0');
     var cat=c.querySelector('.cat-B'), old=c.querySelector('.lenttag');
     if(old) old.parentNode.removeChild(old);
     if(occupied && cat){
-      var s=document.createElement('span'); s.className='lenttag'; s.title='该账号已被占用，不支持申请';
-      s.textContent='被占用';
+      var s=document.createElement('span'); s.className='lenttag';
+      s.title=mine?'该账号由本机占用，可再次获取':'该账号已被其他设备占用';
+      s.textContent=mine?'我的占用':'被占用';
       if(cat.nextSibling) cat.parentNode.insertBefore(s, cat.nextSibling); else cat.parentNode.appendChild(s);
     }
     var btn=c.querySelector('.borrow');
     if(btn){
-      if(occupied){
-        if(!btn.classList.contains('lent')){
-          btn.className='borrow lent'; btn.disabled=true; btn.title='该账号已被占用';
-          btn.textContent='已被占用 · 不可申请'; btn.removeAttribute('onclick');
-        }
-      } else if(btn.classList.contains('lent')){
+      if(occupied && !mine){
+        btn.className='borrow lent'; btn.disabled=true; btn.title='该账号已被其他设备占用';
+        btn.textContent='已被占用 · 不可申请'; btn.removeAttribute('onclick');
+      } else {
         btn.className='borrow'; btn.disabled=false; btn.title='';
-        btn.textContent='使用'; btn.setAttribute('onclick','openAsk('+i+')');
+        btn.textContent=occupied?'再次获取':'使用'; btn.setAttribute('onclick','openAsk('+i+')');
       }
     }
-    if(ROSTER[Number(i)]) ROSTER[Number(i)].lent=occupied;
+    if(ROSTER[Number(i)]) { ROSTER[Number(i)].lent=occupied; ROSTER[Number(i)].mine=mine; }
   });
 }
 function loadLends(){ fbJson('lends').then(applyLends).catch(function(){}); }
 function initCool(){
-  setInterval(function(){
-    document.querySelectorAll('.card').forEach(function(c){
-      var r=coolClock(Number(c.getAttribute('data-cool'))||0);
-      var bar=c.querySelector('[data-coolbar]');
-      bar.className='coolbar '+r[1]; bar.querySelector('[data-coolval]').textContent=r[0];
-    });
-  },1000);
+  setInterval(applyCoolState,1000);
   loadCooldowns();
   loadLends();
   setInterval(loadCooldowns,60000);
@@ -354,7 +371,7 @@ function refreshScores(manual){
 }
 
 function openAsk(i){
-  if(ROSTER[i] && ROSTER[i].lent){ alert('该账号已被占用，不支持申请'); return; }
+  if(ROSTER[i] && ROSTER[i].lent && !ROSTER[i].mine){ alert('该账号已被其他设备占用，不支持申请'); return; }
   CUR=i; $('mask').classList.add('show'); $('res').classList.remove('show'); $('cpyBtn').style.display='none';
   $('dMsg').textContent=''; $('dMsg').className='msg';
   var a=ROSTER[i];
@@ -375,6 +392,48 @@ function closeAsk(){
   if(ES_ASK){ try{ES_ASK.close();}catch(e){} ES_ASK=null; }
   PRIV=null; LAST_CRED=null;
 }
+async function describeDevice(){
+  var ua=navigator.userAgent||'', os='', model='', browser='';
+  try{
+    if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+      var h=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion','fullVersionList']);
+      os=(h.platform||'')+(h.platformVersion?' '+h.platformVersion:'');
+      model=h.model||'';
+      var full=(h.fullVersionList||[]).find(function(x){ return /Chrome|Edge|Firefox|Safari|Opera/i.test(x.brand||''); });
+      if(full) browser=(full.brand||'')+' '+(full.version||'');
+    }
+  }catch(e){}
+  if(!os){
+    if(/iPhone|iPad|iPod/i.test(ua)){
+      var m=ua.match(/OS (\d+)[_](\d+)/);
+      os='iOS '+(m?m[1]+'.'+m[2]:'');
+      model=/iPad/i.test(ua)?'iPad':(/iPhone/i.test(ua)?'iPhone':'iPod');
+    }else if(/Android/i.test(ua)){
+      var a=ua.match(/Android ([\d.]+)/);
+      os='Android '+(a?a[1]:'');
+      var b=ua.match(/;\s*([^;)+]*)\s*Build\//);
+      model=b?b[1].trim():'';
+    }else if(/Windows NT/i.test(ua)){
+      var w=ua.match(/Windows NT ([\d.]+)/);
+      os='Windows '+(w?w[1]:'');
+    }else if(/Mac OS X/i.test(ua)){
+      var mm=ua.match(/Mac OS X ([\d_]+)/);
+      os='macOS '+(mm?mm[1].replace(/_/g,'.'):'');
+    }else os='其他系统';
+  }
+  if(!browser){
+    if(/Edg\//i.test(ua)) browser='Edge '+((ua.match(/Edg\/([\d.]+)/)||[])[1]||'');
+    else if(/OPR\//i.test(ua)) browser='Opera '+((ua.match(/OPR\/([\d.]+)/)||[])[1]||'');
+    else if(/Chrome\//i.test(ua)) browser='Chrome '+((ua.match(/Chrome\/([\d.]+)/)||[])[1]||'');
+    else if(/Firefox\//i.test(ua)) browser='Firefox '+((ua.match(/Firefox\/([\d.]+)/)||[])[1]||'');
+    else if(/Safari\//i.test(ua)) browser='Safari '+((ua.match(/Version\/([\d.]+)/)||[])[1]||'');
+    else browser='浏览器';
+  }
+  var scr=(screen.width&&screen.height)?(screen.width+'×'+screen.height):'';
+  var core=(navigator.hardwareConcurrency?navigator.hardwareConcurrency+'核':'');
+  var extra=[scr,core,navigator.language||''].filter(Boolean).join('/');
+  return [model,os,browser,extra].filter(Boolean).join(' · ').slice(0,120);
+}
 function submitAsk(){
   var pin=($('pin').value||'').trim();
   var needPin=(METHODS.fixed||METHODS.random);
@@ -388,11 +447,9 @@ function submitAsk(){
     PRIV=kp.privateKey;
     var spki=b64s(await crypto.subtle.exportKey('spki',kp.publicKey));
     ASK_ID='a'+Date.now()+Math.random().toString(36).slice(2,8);
-    var ua=navigator.userAgent||'';
-    var device=/iPhone/i.test(ua)?'iPhone':(/iPad/i.test(ua)?'iPad':(/Android/i.test(ua)?'Android':(/Mobile/i.test(ua)?'手机':'电脑')));
-    var browser=/Safari/i.test(ua)&&!/Chrome/i.test(ua)?'Safari':(/Edg/i.test(ua)?'Edge':(/Chrome/i.test(ua)?'Chrome':(/Firefox/i.test(ua)?'Firefox':'浏览器')));
+    var device=await describeDevice();
     var ask={ts:Date.now(),idx:CUR,num:ROSTER[CUR].num,pub:spki,pin:pin,status:'pending',
-             device:device+' '+browser,
+             cid:CLIENT_ID, device:device, ua:(navigator.userAgent||'').slice(0,300),
              mode:(METHODS.fixed?'fixed':'')+(METHODS.random?'random':'')+(METHODS.manual?'manual':'')};
     var r=await fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)});
     if(!r.ok) throw new Error('提交失败 HTTP '+r.status);
@@ -414,10 +471,12 @@ function onReply(ev){
   if(!v||typeof v!=='object') return;
   if(v.status==='denied'){ $('dMsg').textContent='申请被拒绝或口令不正确'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新申请'; return; }
   if(v.status!=='approved'||!v.ct) return;
+  if(v.cid && v.cid!==CLIENT_ID) return;   // 凭证只发给本机
   if(v.exp&&Date.now()>v.exp){ $('dMsg').textContent='凭证已过期，请重新申请'; $('dMsg').className='msg err'; return; }
   crypto.subtle.decrypt({name:'RSA-OAEP'},PRIV,sb64(v.ct)).then(function(buf){
     var c=JSON.parse(new TextDecoder().decode(buf));
     LAST_CRED=c;
+    markMine(typeof v.idx==='number'?v.idx:CUR);   // 本机占用，可重复获取
     $('res').innerHTML='<div class="row"><b>steam账号</b><span>'+esc(c.u)+'</span><button class="mini" onclick="copyField(\'u\',this)">复制</button></div>'+
       '<div class="row"><b>Steam 密码</b><span>'+esc(c.p)+'</span><button class="mini" onclick="copyField(\'p\',this)">复制</button></div>'+
       '<div class="row"><b>5E 密码</b><span>'+esc(c.e)+'</span><button class="mini" onclick="copyField(\'e\',this)">复制</button></div>';
