@@ -133,6 +133,7 @@ td.minus{color:var(--err)}
 .ask:disabled{opacity:.55}
 .msg{font-size:12.5px;color:var(--sub);min-height:20px;margin:8px 0}
 .msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.support-tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px;margin:0 4px 4px 0;font-size:12px;font-weight:600;white-space:nowrap}
 .res{display:none;margin-top:14px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);padding:12px;font-size:13px}
 .res.show{display:block}
 .res .row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border)}
@@ -203,9 +204,9 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-10 03:18';
+var CLIENT_VERSION = '2026-12-10 03:23';
 var CHANGELOG = {
-  date: '2026-12-10', time: '03:18',
+  date: '2026-12-10', time: '03:23',
   added: [
     '客户端更新日志弹窗，当前版本确认后不再提醒',
     '同一设备可重复获取自己占用过的账号（我的占用 / 再次获取）',
@@ -216,7 +217,7 @@ var CHANGELOG = {
     '旧的「授权方式：固定密码 随机密码 真人批准 · 任一通过 · 密码可留空」提示'
   ],
   adjusted: [
-    '申请弹窗副标题改为「当前支持：固定密码/动态密码/人工通过/无需审核」',
+    '申请弹窗「当前支持」只显示实际开启的方式，每项独立成格',
     '占用卡片显示「我的占用」，可再次获取凭证'
   ]
 };
@@ -431,7 +432,12 @@ function openAsk(i){
   $('pinFld').style.display=(needPin&&!NO_APPROVE)?'block':'none';
   $('pin').value='';
   $('pinLb').textContent=NO_APPROVE?'无需审批 · 点提交直接下发账号密码':(pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）');
-  $('dSub').textContent='当前支持：固定密码/动态密码/人工通过/无需审核';
+  var tags=[];
+  if(METHODS.fixed) tags.push('固定密码');
+  if(METHODS.random) tags.push('动态密码');
+  if(METHODS.manual) tags.push('人工通过');
+  if(NO_APPROVE) tags.push('无需审核');
+  $('dSub').innerHTML='当前支持：'+(tags.length?tags.map(function(t){return '<span class="support-tag">'+esc(t)+'</span>';}).join(''):'<span class="support-tag">暂无</span>');
   $('askBtn').disabled=false; $('askBtn').textContent='提交申请';
 }
 function closeAsk(){
