@@ -383,8 +383,7 @@ function openAsk(i){
   $('pinFld').style.display=(needPin&&!NO_APPROVE)?'block':'none';
   $('pin').value='';
   $('pinLb').textContent=NO_APPROVE?'无需审批 · 点提交直接下发账号密码':(pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）');
-  $('dSub').textContent='授权方式：'+(METHODS.fixed?'固定密码 ':'')+(METHODS.random?'随机密码 ':'')+(METHODS.manual?'真人批准':'')+
-    ' · '+(COMBINE==='all'?'全部都要':'任一通过')+(pinRequired?'':' · 密码可留空');
+  $('dSub').textContent='当前支持：固定密码/动态密码/人工通过/无需审核';
   $('askBtn').disabled=false; $('askBtn').textContent='提交申请';
 }
 function closeAsk(){
