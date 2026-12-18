@@ -75,6 +75,13 @@ h2{font-size:15px;font-weight:700;margin:20px 0 10px;padding-left:9px;border-lef
 .rtxt{font-size:12.5px;color:var(--sub);flex:1;min-width:0;line-height:1.6}
 .rbtn{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-weight:600;flex:none;white-space:nowrap}
 .rbtn:active{background:var(--accent-soft)}
+.hidebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 4px;font-size:12.5px;color:var(--sub);cursor:pointer}
+.hbs{position:relative;display:inline-flex;align-items:center;flex:none}
+.hbs input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.hbtrack{display:block;width:36px;height:20px;border-radius:999px;background:var(--disabled-bg);border:1px solid var(--disabled-border);transition:.2s;position:relative}
+.hbtrack:after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px var(--shadow-sm);transition:.2s}
+.hbs input:checked + .hbtrack{background:var(--accent);border-color:var(--accent)}
+.hbs input:checked + .hbtrack:after{transform:translateX(16px)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 3px var(--shadow-xs)}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
 .cwho{min-width:0}
@@ -161,6 +168,10 @@ td.minus{color:var(--err)}
     <span class="rtxt" id="rMsg">战绩：等待刷新</span>
     <button class="rbtn" onclick="refreshScores(true)">刷新战绩</button>
   </div>
+  <label class="hidebar" for="hideUnavailable">
+    <span>隐藏不可用账号</span>
+    <span class="hbs"><input type="checkbox" id="hideUnavailable" checked onchange="toggleHideUnavailable()"><span class="hbtrack"></span></span>
+  </label>
   <h2>B 类淘宝号（<span id="cnt">12</span> 个）</h2>
   <div id="cards"></div>
 </div>
@@ -188,7 +199,7 @@ td.minus{color:var(--err)}
 </div>
 
 <script>
-/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"2828","nick":"队友别急让我先上","eid":"队友别急让我先上","uid":"9bfe03bd-ee5c-11f1-bdac-0c42a12fdeae","place":1589.7,"cool":0,"credit":0},{"idx":1,"num":"0922","nick":"队友别送我先送呗","eid":"队友别送我先送呗","uid":"9fd56bd9-ee5c-11f1-bdac-0c42a12fdeae","place":1191.7,"cool":0,"credit":0},{"idx":2,"num":"3331","nick":"铂金手瓦统治cs","eid":"铂金手瓦统治cs","uid":"a1050846-ee5c-11f1-bdac-0c42a12fdeae","place":1177,"cool":0,"credit":0},{"idx":3,"num":"6613","nick":"新手别喷我很菜","eid":"新手别喷我很菜","uid":"251859b4-ee5e-11f1-bdac-0c42a12fdeae","place":1645.8,"cool":0,"credit":0},{"idx":4,"num":"3249","nick":"别把我当鱼炸了呗","eid":"别把我当鱼炸了呗","uid":"24941b37-ee5e-11f1-bdac-0c42a12fdeae","place":1560.4,"cool":0,"credit":0},{"idx":5,"num":"7161","nick":"低级鸟狙之神","eid":"低级鸟狙之神","uid":"27f14a56-ee5e-11f1-bdac-0c42a12fdeae","place":1461.4,"cool":0,"credit":0},{"idx":6,"num":"1050","nick":"野牛之神gogogo","eid":"野牛之神gogogo","uid":"28acf7dc-ee5e-11f1-bdac-0c42a12fdeae","place":1585.7,"cool":0,"credit":0},{"idx":7,"num":"1493","nick":"永不急停之神","eid":"永不急停之神","uid":"2870be48-ee5e-11f1-bdac-0c42a12fdeae","place":1459.7,"cool":0,"credit":0},{"idx":8,"num":"6351","nick":"川噗早苗禁鸡之恋","eid":"川噗早苗禁鸡之恋","uid":"2a6e43ec-ee5e-11f1-bdac-0c42a12fdeae","place":1363.8,"cool":0,"credit":0},{"idx":9,"num":"1430","nick":"端瓦铂金统治cs","eid":"端瓦铂金统治cs","uid":"2c0acdca-ee5e-11f1-bdac-0c42a12fdeae","place":1615.5,"cool":0,"credit":0},{"idx":10,"num":"0421","nick":"端瓦神话统治cs","eid":"端瓦神话统治cs","uid":"2efbeee8-ee5e-11f1-bdac-0c42a12fdeae","place":1455.2,"cool":0,"credit":0},{"idx":11,"num":"0561","nick":"老蒋野牛扫转高市","eid":"老蒋野牛扫转高市","uid":"7b72f211-eff2-11f1-bdac-0c42a12fdeae","place":1577.3,"cool":0,"credit":0},{"idx":12,"num":"5594","nick":"新手刚玩别骂我1","eid":"新手刚玩别骂我1","uid":"bf7ea23d-f31d-11f1-bdac-0c42a12fdeae","place":1491,"cool":0,"credit":0},{"idx":13,"num":"0458","nick":"新手刚玩别虐我了","eid":"新手刚玩别虐我了","uid":"c2ead942-f31d-11f1-bdac-0c42a12fdeae","place":1564.8,"cool":0,"credit":0},{"idx":14,"num":"3748","nick":"新手刚玩别骂我2","eid":"新手刚玩别骂我2","uid":"c31e2c08-f31d-11f1-bdac-0c42a12fdeae","place":1360.2,"cool":0,"credit":0},{"idx":15,"num":"4758","nick":"飞舞的王楚钦","eid":"飞舞的王楚钦","uid":"c5846042-f31d-11f1-bdac-0c42a12fdeae","place":1453.7,"cool":0,"credit":0},{"idx":16,"num":"6749","nick":"Let_Me_Play__","eid":"Let_Me_Play__","uid":"c693c128-f31d-11f1-bdac-0c42a12fdeae","place":1323.3,"cool":0,"credit":0},{"idx":17,"num":"6013","nick":"猎鹰原地解散","eid":"猎鹰原地解散","uid":"c6cf4e88-f31d-11f1-bdac-0c42a12fdeae","place":1461.2,"cool":0,"credit":0},{"idx":18,"num":"9490","nick":"黑豹早干嘛去了","eid":"黑豹早干嘛去了","uid":"c6a3f107-f31d-11f1-bdac-0c42a12fdeae","place":1361.6,"cool":0,"credit":0},{"idx":19,"num":"4402","nick":"日奔人的王楚钦","eid":"日奔人的王楚钦","uid":"ca3c9ec0-f31d-11f1-bdac-0c42a12fdeae","place":1496.9,"cool":0,"credit":0},{"idx":20,"num":"3454","nick":"往经为爆查蒋JS","eid":"往经为爆查蒋JS","uid":"ca399a83-f31d-11f1-bdac-0c42a12fdeae","place":1677.4,"cool":0,"credit":0},{"idx":21,"num":"6044","nick":"蒋界包的石皮","eid":"蒋界包的石皮","uid":"d013cb80-f31d-11f1-bdac-0c42a12fdeae","place":1489,"cool":0,"credit":0}];/*__ROSTER_END__*/
+/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"2828","nick":"队友别急让我先上","eid":"队友别急让我先上","uid":"9bfe03bd-ee5c-11f1-bdac-0c42a12fdeae","place":1589.7,"cool":0,"credit":0},{"idx":1,"num":"6613","nick":"新手别喷我很菜","eid":"新手别喷我很菜","uid":"251859b4-ee5e-11f1-bdac-0c42a12fdeae","place":1645.8,"cool":0,"credit":0},{"idx":2,"num":"3249","nick":"别把我当鱼炸了呗","eid":"别把我当鱼炸了呗","uid":"24941b37-ee5e-11f1-bdac-0c42a12fdeae","place":1560.4,"cool":0,"credit":0},{"idx":3,"num":"1050","nick":"野牛之神gogogo","eid":"野牛之神gogogo","uid":"28acf7dc-ee5e-11f1-bdac-0c42a12fdeae","place":1585.7,"cool":0,"credit":0},{"idx":4,"num":"1430","nick":"端瓦铂金统治cs","eid":"端瓦铂金统治cs","uid":"2c0acdca-ee5e-11f1-bdac-0c42a12fdeae","place":1615.5,"cool":0,"credit":0},{"idx":5,"num":"0561","nick":"老蒋野牛扫转高市","eid":"老蒋野牛扫转高市","uid":"7b72f211-eff2-11f1-bdac-0c42a12fdeae","place":1577.3,"cool":0,"credit":0},{"idx":6,"num":"0458","nick":"新手刚玩别虐我了","eid":"新手刚玩别虐我了","uid":"c2ead942-f31d-11f1-bdac-0c42a12fdeae","place":1564.8,"cool":0,"credit":0},{"idx":7,"num":"3454","nick":"往经为爆查蒋JS","eid":"往经为爆查蒋JS","uid":"ca399a83-f31d-11f1-bdac-0c42a12fdeae","place":1677.4,"cool":0,"credit":0},{"idx":8,"num":"7464","nick":"用户1214elQR99qB","eid":"用户1214elQR99qB","uid":"","place":null,"cool":0,"credit":0},{"idx":9,"num":"6831","nick":"用户1214k9gGunMR","eid":"用户1214k9gGunMR","uid":"","place":null,"cool":0,"credit":0},{"idx":10,"num":"3471","nick":"用户121478N7ftAC","eid":"用户121478N7ftAC","uid":"","place":null,"cool":0,"credit":0},{"idx":11,"num":"8347","nick":"用户1214UUTDWGo8","eid":"用户1214UUTDWGo8","uid":"","place":null,"cool":0,"credit":0},{"idx":12,"num":"8284","nick":"用户12146YNcnC7G","eid":"用户12146YNcnC7G","uid":"","place":null,"cool":0,"credit":0},{"idx":13,"num":"9823","nick":"用户121424bfEAKZ","eid":"用户121424bfEAKZ","uid":"","place":null,"cool":0,"credit":0},{"idx":14,"num":"9413","nick":"用户1214KsdCqv8U","eid":"用户1214KsdCqv8U","uid":"","place":null,"cool":0,"credit":0},{"idx":15,"num":"0449","nick":"用户1214yqhDRUKZ","eid":"用户1214yqhDRUKZ","uid":"","place":null,"cool":0,"credit":0},{"idx":16,"num":"2414","nick":"用户1214OGswMBsV","eid":"用户1214OGswMBsV","uid":"","place":null,"cool":0,"credit":0},{"idx":17,"num":"8494","nick":"用户1214DtwshVEL","eid":"用户1214DtwshVEL","uid":"","place":null,"cool":0,"credit":0},{"idx":18,"num":"7714","nick":"用户1214Uf39dxL9","eid":"用户1214Uf39dxL9","uid":"","place":null,"cool":0,"credit":0}];/*__ROSTER_END__*/
 var FB = 'https://steam-pwd-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
 var FIVE = 'https://gate.5eplay.com';
 var REFRESH_MS = 30 * 60 * 1000;
@@ -197,6 +208,8 @@ var ES_ASK = null, ASK_ID = '', PRIV = null, CUR = -1, LAST_CRED = null, PIN_OK 
 // 本机客户端身份：同一设备可重复获取自己占用过的账号；换设备无法获取
 var CLIENT_ID = (function(){ try{ var v=localStorage.getItem('client_uid'); if(!v){ v='c'+Date.now()+Math.random().toString(36).slice(2,8); localStorage.setItem('client_uid',v); } return v; }catch(e){ return 'c'+Date.now(); } })();
 var MY_LENDS = (function(){ try{ return JSON.parse(localStorage.getItem('my_lends_v1')||'{}'); }catch(e){ return {}; } })();
+// 隐藏不可用账号：默认开启；用户手动关掉后记住，下次打开保持他的选择
+var HIDE_UNAVAILABLE = (function(){ try{ var v=localStorage.getItem('hide_unavailable'); return v===null?true:v==='1'; }catch(e){ return true; } })();
 var COOL_DONE = {};
 function markMine(idx){ MY_LENDS[String(idx)]=1; try{ localStorage.setItem('my_lends_v1',JSON.stringify(MY_LENDS)); }catch(e){} }
 function isMine(idx){ return !!MY_LENDS[String(idx)]; }
@@ -204,21 +217,16 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-10 03:23';
+var CLIENT_VERSION = '2026-12-18 15:50';
 var CHANGELOG = {
-  date: '2026-12-10', time: '03:23',
+  date: '2026-12-18', time: '15:50',
   added: [
-    '客户端更新日志弹窗，当前版本确认后不再提醒',
-    '同一设备可重复获取自己占用过的账号（我的占用 / 再次获取）',
-    '申请时上报更详细设备信息：机型、系统、浏览器、屏幕、核数、语言',
-    '冷却完成时间显示，状态统一为「未开始 / 正在冷却 / 冷却完成」'
+    '「隐藏不可用账号」开关（默认开启）：自动隐藏被其他设备占用、不可申请的账号',
+    '「我的占用」账号仍会显示，可点「再次获取」'
   ],
-  removed: [
-    '旧的「授权方式：固定密码 随机密码 真人批准 · 任一通过 · 密码可留空」提示'
-  ],
+  removed: [],
   adjusted: [
-    '申请弹窗「当前支持」只显示实际开启的方式，每项独立成格',
-    '占用卡片显示「我的占用」，可再次获取凭证'
+    '列表标题的数量改为当前可见账号数，开关切换时同步变化'
   ]
 };
 function initChangelog(){
@@ -291,6 +299,24 @@ function render(){
       '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
       '<div class="card-act">'+(occupied?(isMine(i)?'<button class="borrow" onclick="openAsk('+i+')">再次获取</button>':'<button class="borrow lent" disabled title="该账号已被其他设备占用">已被占用 · 不可申请</button>'):'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
   }).join('');
+  applyHideUnavailable();
+}
+// 开关：隐藏被其他设备占用、当前不可申请的账号；「我的占用」仍可再次获取，保留显示
+function toggleHideUnavailable(){
+  HIDE_UNAVAILABLE = !!$('hideUnavailable').checked;
+  try{ localStorage.setItem('hide_unavailable', HIDE_UNAVAILABLE?'1':'0'); }catch(e){}
+  applyHideUnavailable();
+}
+function applyHideUnavailable(){
+  var visible=0;
+  document.querySelectorAll('.card').forEach(function(c){
+    var i=Number(c.getAttribute('data-i'));
+    var occupied=c.getAttribute('data-lent')==='1';
+    var hide=HIDE_UNAVAILABLE && occupied && !isMine(i);
+    c.style.display=hide?'none':'';
+    if(!hide) visible++;
+  });
+  $('cnt').textContent=visible;
 }
 function coolClock(ts, doneAt, credit){
   ts=Number(ts)||0; doneAt=Number(doneAt)||0;
@@ -355,6 +381,7 @@ function applyLends(obj){
     }
     if(ROSTER[Number(i)]) { ROSTER[Number(i)].lent=occupied; ROSTER[Number(i)].mine=mine; }
   });
+  applyHideUnavailable();
 }
 function loadLends(){ fbJson('lends').then(applyLends).catch(function(){}); }
 function initCool(){
@@ -626,6 +653,7 @@ document.addEventListener('touchend', function(){
   PTR_START=null;
 }, {passive:true});
 
+$('hideUnavailable').checked = HIDE_UNAVAILABLE;
 render(); initFb(); initCool(); loadRoster(); refreshScores(false);
 setInterval(function(){ refreshScores(false); },REFRESH_MS);
 </script>
