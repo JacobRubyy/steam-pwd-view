@@ -202,7 +202,7 @@ td.minus{color:var(--err)}
     <h3 id="dTitle">使用</h3>
     <div class="dsub" id="dSub">读取授权方式…</div>
     <div class="fld" id="pinFld" style="display:none"><label for="pin" id="pinLb">分享密码（4 位数字）</label><input id="pin" type="text" inputmode="numeric" maxlength="4" placeholder="····"></div>
-    <button class="ask" id="askBtn" onclick="submitAsk()">提交申请</button>
+    <button class="ask" id="askBtn" onclick="submitAsk()">查看密码</button>
     <div class="msg" id="dMsg"></div>
     <div class="res" id="res"></div>
     <button class="cpy" id="cpyBtn" style="display:none" onclick="copyCred()">复制账号密码</button>
@@ -249,9 +249,9 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-24 13:53';
+var CLIENT_VERSION = '2026-12-24 13:57';
 var CHANGELOG = {
-  date: '2026-12-24', time: '13:53',
+  date: '2026-12-24', time: '13:57',
   added: [
     '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
@@ -259,7 +259,8 @@ var CHANGELOG = {
   ],
   removed: [],
   adjusted: [
-    '房间码更新推送提速：实时通道优先，断开时 3 秒内兜底刷新'
+    '房间码更新推送提速：实时通道优先，断开时 3 秒内兜底刷新',
+    '界面措辞调整：「提交申请」改为「查看密码」，去除审批口吻'
   ]
 };
 function initChangelog(){
@@ -319,7 +320,7 @@ function render(){
   $('cards').innerHTML = ROSTER.map(function(a,i){
     var tag = a.place ? '<span class="placetag" title="已完成5场定级赛">已完成定级('+esc(a.place)+')</span>' : '';
     var occupied = !!a.lent;
-    if(occupied) tag += '<span class="lenttag" title="该账号已被占用，不支持申请">被占用</span>';
+    if(occupied) tag += '<span class="lenttag" title="该账号已被占用，暂不可用">被占用</span>';
     return '<div class="card" data-i="'+i+'" data-uid="'+esc(a.uid)+'" data-cool="'+(a.cool||0)+'" data-lent="'+(occupied?1:0)+'">'+
       '<div class="chead"><div class="cwho">'+
         '<span class="num">'+esc(a.num)+'</span>'+
@@ -330,7 +331,7 @@ function render(){
       '<div class="score"><div class="elo" data-elo>—</div><div class="lvl" data-lvl>战绩查询中…</div></div></div>'+
       '<div class="mwrap" data-mw>'+fiveRows(null,'查询中…')+'</div>'+
       '<div class="coolbar" data-coolbar><span class="cool-label">冷却</span><span class="cool-val" data-coolval>读取中…</span></div>'+
-      '<div class="card-act">'+(occupied?(isMine(i)?'<button class="borrow" onclick="openAsk('+i+')">再次获取</button>':'<button class="borrow lent" disabled title="该账号已被其他设备占用">已被占用 · 不可申请</button>'):'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
+      '<div class="card-act">'+(occupied?(isMine(i)?'<button class="borrow" onclick="openAsk('+i+')">再次获取</button>':'<button class="borrow lent" disabled title="该账号已被其他设备占用">已被占用 · 暂不可用</button>'):'<button class="borrow" onclick="openAsk('+i+')">使用</button>')+'</div></div>';
   }).join('');
   applyHideUnavailable();
 }
@@ -406,7 +407,7 @@ function applyLends(obj){
     if(btn){
       if(occupied && !mine){
         btn.className='borrow lent'; btn.disabled=true; btn.title='该账号已被其他设备占用';
-        btn.textContent='已被占用 · 不可申请'; btn.removeAttribute('onclick');
+        btn.textContent='已被占用 · 暂不可用'; btn.removeAttribute('onclick');
       } else {
         btn.className='borrow'; btn.disabled=false; btn.title='';
         btn.textContent=occupied?'再次获取':'使用'; btn.setAttribute('onclick','openAsk('+i+')');
@@ -481,7 +482,7 @@ function refreshScores(manual){
 }
 
 function openAsk(i){
-  if(ROSTER[i] && ROSTER[i].lent && !ROSTER[i].mine){ alert('该账号已被其他设备占用，不支持申请'); return; }
+  if(ROSTER[i] && ROSTER[i].lent && !ROSTER[i].mine){ alert('该账号已被其他设备占用，暂不可用'); return; }
   CUR=i; $('mask').classList.add('show'); $('res').classList.remove('show'); $('cpyBtn').style.display='none';
   $('dMsg').textContent=''; $('dMsg').className='msg';
   var a=ROSTER[i];
@@ -492,14 +493,14 @@ function openAsk(i){
   var pinRequired=!NO_APPROVE && needPin&&(COMBINE==='all'||!METHODS.manual);
   $('pinFld').style.display=(needPin&&!NO_APPROVE)?'block':'none';
   $('pin').value='';
-  $('pinLb').textContent=NO_APPROVE?'无需审批 · 点提交直接下发账号密码':(pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 直接由机主人工批准）');
+  $('pinLb').textContent=NO_APPROVE?'无需密码 · 点一下直接查看账号密码':(pinRequired?'分享密码（4 位数字，必填）':'分享密码（可留空 → 等待机主确认）');
   var tags=[];
   if(METHODS.fixed) tags.push('固定密码');
   if(METHODS.random) tags.push('动态密码');
   if(METHODS.manual) tags.push('人工通过');
   if(NO_APPROVE) tags.push('无需审核');
   $('dSub').innerHTML='当前支持：'+(tags.length?tags.map(function(t){return '<span class="support-tag">'+esc(t)+'</span>';}).join(''):'<span class="support-tag">暂无</span>');
-  $('askBtn').disabled=false; $('askBtn').textContent='提交申请';
+  $('askBtn').disabled=false; $('askBtn').textContent='查看密码';
 }
 function closeAsk(){
   $('mask').classList.remove('show');
@@ -554,8 +555,8 @@ function submitAsk(){
   var pinRequired=!NO_APPROVE && needPin&&(COMBINE==='all'||!METHODS.manual);
   // 必填时必须 4 位；可选时填了就得是 4 位，留空则作为「独立申请」直接送出
   if((pinRequired||pin)&&!/^\d{4}$/.test(pin)){ $('dMsg').textContent=pin?'密码需为 4 位数字':'请输入 4 位数字'; $('dMsg').className='msg err'; return; }
-  $('askBtn').disabled=true; $('askBtn').textContent='提交中…';
-  $('dMsg').textContent='正在生成一次性密钥…'; $('dMsg').className='msg';
+  $('askBtn').disabled=true; $('askBtn').textContent='获取中…';
+  $('dMsg').textContent='正在获取…'; $('dMsg').className='msg';
   (async function(){
     var kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
     PRIV=kp.privateKey;
@@ -566,10 +567,10 @@ function submitAsk(){
              cid:CLIENT_ID, device:device, ua:(navigator.userAgent||'').slice(0,300),
              mode:(METHODS.fixed?'fixed':'')+(METHODS.random?'random':'')+(METHODS.manual?'manual':'')};
     var r=await fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)});
-    if(!r.ok) throw new Error('提交失败 HTTP '+r.status);
-    $('dMsg').textContent=NO_APPROVE?'正在直接下发账号密码，请稍候…':(pin?'申请已送出，等待批准端处理…':'独立申请已送出（未填密码），等待机主人工批准…');
+    if(!r.ok) throw new Error('获取失败 HTTP '+r.status);
+    $('dMsg').textContent=NO_APPROVE?'正在获取账号密码，请稍候…':(pin?'正在获取账号密码，请稍候…':'未填密码，等待机主确认…');
     listenReply();
-  })().catch(function(e){ $('dMsg').textContent='出错：'+e.message; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新提交'; });
+  })().catch(function(e){ $('dMsg').textContent='出错：'+e.message; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重试'; });
 }
 function listenReply(){
   if(ES_ASK){ try{ES_ASK.close();}catch(e){} }
@@ -583,10 +584,10 @@ function onReply(ev){
   var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
   var v=d&&d.data;
   if(!v||typeof v!=='object') return;
-  if(v.status==='denied'){ $('dMsg').textContent='申请被拒绝或口令不正确'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新申请'; return; }
+  if(v.status==='denied'){ $('dMsg').textContent='密码不正确，或暂不可用'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新查看'; return; }
   if(v.status!=='approved'||!v.ct) return;
   if(v.cid && v.cid!==CLIENT_ID) return;   // 凭证只发给本机
-  if(v.exp&&Date.now()>v.exp){ $('dMsg').textContent='凭证已过期，请重新申请'; $('dMsg').className='msg err'; return; }
+  if(v.exp&&Date.now()>v.exp){ $('dMsg').textContent='已过期，请重新查看'; $('dMsg').className='msg err'; return; }
   crypto.subtle.decrypt({name:'RSA-OAEP'},PRIV,sb64(v.ct)).then(function(buf){
     var c=JSON.parse(new TextDecoder().decode(buf));
     LAST_CRED=c;
@@ -595,10 +596,10 @@ function onReply(ev){
       '<div class="row"><b>Steam 密码</b><span>'+esc(c.p)+'</span><button class="mini" onclick="copyField(\'p\',this)">复制</button></div>'+
       '<div class="row"><b>5E 密码</b><span>'+esc(c.e)+'</span><button class="mini" onclick="copyField(\'e\',this)">复制</button></div>';
     $('res').classList.add('show'); $('cpyBtn').style.display='block';
-    $('dMsg').textContent='已通过'; $('dMsg').className='msg ok';
+    $('dMsg').textContent='已获取'; $('dMsg').className='msg ok';
     fetch(FB+'/pw_state/replies/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
     fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
-  }).catch(function(){ $('dMsg').textContent='解密失败，请重新申请'; $('dMsg').className='msg err'; });
+  }).catch(function(){ $('dMsg').textContent='获取失败，请重试'; $('dMsg').className='msg err'; });
 }
 function copyCred(){
   if(!LAST_CRED) return;
