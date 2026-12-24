@@ -157,6 +157,22 @@ td.minus{color:var(--err)}
 .log-sec ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.75;color:var(--text)}
 .log-sec.none ul{color:var(--sub)}
 .log-ack{width:100%;border:none;background:var(--accent);color:var(--card);border-radius:8px;padding:11px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:16px}
+/* 双行滚动公告条：上行公告一，下行正在生效的房间码 */
+.nb-wrap{display:none;margin-bottom:10px;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--border);box-shadow:0 1px 3px var(--shadow-xs)}
+.nb-wrap.show{display:block}
+.nb-row{display:flex;align-items:center;height:34px;overflow:hidden;position:relative}
+.nb-row+.nb-row{border-top:1px solid var(--border)}
+.nb-row.room{background:var(--info-bg);color:var(--info-text);cursor:pointer}
+.nb-tag{flex:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin:0 8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.nb-row.room .nb-tag{background:var(--accent);color:var(--card)}
+.nb-view{flex:1;overflow:hidden;position:relative}
+.nb-track{display:inline-flex;white-space:nowrap;animation:nbscroll 18s linear infinite}
+.nb-track span{padding-right:60px}
+.nb-row.room .nb-track{animation-duration:12s}
+@keyframes nbscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* 房间码更新弹窗 */
+.rc-code{font-size:30px;font-weight:800;letter-spacing:3px;color:var(--accent);text-align:center;margin:14px 0;font-variant-numeric:tabular-nums;word-break:break-all}
+.rc-hint{font-size:12px;color:var(--sub);text-align:center;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -164,6 +180,10 @@ td.minus{color:var(--err)}
 <div class="wrap">
   <h1>Steam 账号清单 <span class="fbbar checking" id="fbBar"><span class="dot"></span><span id="fbText">云端连接中</span></span><button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色模式" aria-label="切换深色浅色模式">🌙</button></h1>
   <div class="sub">点「使用」后会下发账号密码<br>战绩每 30 分钟自动刷新或点击「刷新战绩」按钮</div>
+  <div class="nb-wrap" id="nbWrap">
+    <div class="nb-row" id="nbNoticeRow"><span class="nb-tag">公告</span><div class="nb-view"><div class="nb-track" id="nbNoticeTrack"></div></div></div>
+    <div class="nb-row room" id="nbRoomRow" onclick="copyRoomCode()"><span class="nb-tag">房间码</span><div class="nb-view"><div class="nb-track" id="nbRoomTrack"></div></div></div>
+  </div>
   <div class="rbar">
     <span class="rtxt" id="rMsg">战绩：等待刷新</span>
     <button class="rbtn" onclick="refreshScores(true)">刷新战绩</button>
@@ -198,8 +218,19 @@ td.minus{color:var(--err)}
   </div>
 </div>
 
+<div class="mask" id="roomMask">
+  <div class="dlg">
+    <h3>正在生效的房间码</h3>
+    <div class="dsub">房间码已更新，点下方复制后到 5E 对战平台快速加入</div>
+    <div class="rc-code" id="rcCode">—</div>
+    <div class="rc-hint" id="rcTime"></div>
+    <button class="cpy" id="rcCopyBtn" onclick="copyRoomCode()">一键复制房间码</button>
+    <button class="x" onclick="closeRoomPopup()">关闭</button>
+  </div>
+</div>
+
 <script>
-/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"2828","nick":"队友别急让我先上","eid":"队友别急让我先上","uid":"9bfe03bd-ee5c-11f1-bdac-0c42a12fdeae","place":1589.7,"cool":0,"credit":0},{"idx":1,"num":"6613","nick":"新手别喷我很菜","eid":"新手别喷我很菜","uid":"251859b4-ee5e-11f1-bdac-0c42a12fdeae","place":1645.8,"cool":0,"credit":0},{"idx":2,"num":"3249","nick":"别把我当鱼炸了呗","eid":"别把我当鱼炸了呗","uid":"24941b37-ee5e-11f1-bdac-0c42a12fdeae","place":1560.4,"cool":0,"credit":0},{"idx":3,"num":"1050","nick":"野牛之神gogogo","eid":"野牛之神gogogo","uid":"28acf7dc-ee5e-11f1-bdac-0c42a12fdeae","place":1585.7,"cool":0,"credit":0},{"idx":4,"num":"1430","nick":"端瓦铂金统治cs","eid":"端瓦铂金统治cs","uid":"2c0acdca-ee5e-11f1-bdac-0c42a12fdeae","place":1615.5,"cool":0,"credit":0},{"idx":5,"num":"0561","nick":"老蒋野牛扫转高市","eid":"老蒋野牛扫转高市","uid":"7b72f211-eff2-11f1-bdac-0c42a12fdeae","place":1577.3,"cool":0,"credit":0},{"idx":6,"num":"0458","nick":"新手刚玩别虐我了","eid":"新手刚玩别虐我了","uid":"c2ead942-f31d-11f1-bdac-0c42a12fdeae","place":1564.8,"cool":0,"credit":0},{"idx":7,"num":"3454","nick":"往经为爆查蒋JS","eid":"往经为爆查蒋JS","uid":"ca399a83-f31d-11f1-bdac-0c42a12fdeae","place":1677.4,"cool":0,"credit":0},{"idx":8,"num":"7464","nick":"老蒋爱玩海岛骑兵","eid":"老蒋爱玩海岛骑兵","uid":"bdaf2a0e-f7bc-11f1-bdac-0c42a12fdeae","place":1178.3,"cool":0,"credit":1},{"idx":9,"num":"6831","nick":"疆界10-","eid":"疆界10-","uid":"c31de1cb-f7bc-11f1-bdac-0c42a12fdeae","place":1359.8,"cool":0,"credit":1},{"idx":10,"num":"3471","nick":"我拉大酱里啦","eid":"我拉大酱里啦","uid":"c1b16b1e-f7bc-11f1-bdac-0c42a12fdeae","place":1314.8,"cool":0,"credit":0},{"idx":11,"num":"8347","nick":"鸿蒙智行蒋界10","eid":"鸿蒙智行蒋界10","uid":"c5fe2b42-f7bc-11f1-bdac-0c42a12fdeae","place":1557.1,"cool":0,"credit":0},{"idx":12,"num":"8284","nick":"袁是凯","eid":"袁是凯","uid":"cae79c6f-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0},{"idx":13,"num":"9823","nick":"忘进炜","eid":"忘进炜","uid":"d238720a-f7bc-11f1-bdac-0c42a12fdeae","place":1401.6,"cool":0,"credit":1},{"idx":14,"num":"9413","nick":"葛明狗石","eid":"葛明狗石","uid":"d09b96a1-f7bc-11f1-bdac-0c42a12fdeae","place":1465.6,"cool":0,"credit":0},{"idx":15,"num":"0449","nick":"高是早苗","eid":"高是早苗","uid":"d1e8b771-f7bc-11f1-bdac-0c42a12fdeae","place":1385.9,"cool":0,"credit":0},{"idx":16,"num":"2414","nick":"張作霖","eid":"張作霖","uid":"d4b96340-f7bc-11f1-bdac-0c42a12fdeae","place":1575,"cool":0,"credit":1},{"idx":17,"num":"8494","nick":"蔣芥10","eid":"蔣芥10","uid":"d7a68afe-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0},{"idx":18,"num":"7714","nick":"开火车炸飞","eid":"开火车炸飞","uid":"d9a4dbd8-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0}];/*__ROSTER_END__*/
+/*__ROSTER_START__*/var ROSTER = [{"idx":0,"num":"2828","nick":"队友别急让我先上","eid":"队友别急让我先上","uid":"9bfe03bd-ee5c-11f1-bdac-0c42a12fdeae","place":1589.7,"cool":0,"credit":0},{"idx":1,"num":"6613","nick":"新手别喷我很菜","eid":"新手别喷我很菜","uid":"251859b4-ee5e-11f1-bdac-0c42a12fdeae","place":1645.8,"cool":0,"credit":0},{"idx":2,"num":"3249","nick":"别把我当鱼炸了呗","eid":"别把我当鱼炸了呗","uid":"24941b37-ee5e-11f1-bdac-0c42a12fdeae","place":1560.4,"cool":0,"credit":0},{"idx":3,"num":"1050","nick":"野牛之神gogogo","eid":"野牛之神gogogo","uid":"28acf7dc-ee5e-11f1-bdac-0c42a12fdeae","place":1585.7,"cool":0,"credit":0},{"idx":4,"num":"1430","nick":"端瓦铂金统治cs","eid":"端瓦铂金统治cs","uid":"2c0acdca-ee5e-11f1-bdac-0c42a12fdeae","place":1615.5,"cool":0,"credit":0},{"idx":5,"num":"0561","nick":"老蒋野牛扫转高市","eid":"老蒋野牛扫转高市","uid":"7b72f211-eff2-11f1-bdac-0c42a12fdeae","place":1577.3,"cool":0,"credit":0},{"idx":6,"num":"0458","nick":"新手刚玩别虐我了","eid":"新手刚玩别虐我了","uid":"c2ead942-f31d-11f1-bdac-0c42a12fdeae","place":1564.8,"cool":0,"credit":0},{"idx":7,"num":"3454","nick":"往经为爆查蒋JS","eid":"往经为爆查蒋JS","uid":"ca399a83-f31d-11f1-bdac-0c42a12fdeae","place":1677.4,"cool":0,"credit":0},{"idx":8,"num":"7464","nick":"老蒋爱玩海岛骑兵","eid":"老蒋爱玩海岛骑兵","uid":"bdaf2a0e-f7bc-11f1-bdac-0c42a12fdeae","place":1178.3,"cool":0,"credit":1},{"idx":9,"num":"6831","nick":"疆界10-","eid":"疆界10-","uid":"c31de1cb-f7bc-11f1-bdac-0c42a12fdeae","place":1359.8,"cool":0,"credit":1},{"idx":10,"num":"3471","nick":"我拉大酱里啦","eid":"我拉大酱里啦","uid":"c1b16b1e-f7bc-11f1-bdac-0c42a12fdeae","place":1314.8,"cool":0,"credit":0},{"idx":11,"num":"8347","nick":"鸿蒙智行蒋界10","eid":"鸿蒙智行蒋界10","uid":"c5fe2b42-f7bc-11f1-bdac-0c42a12fdeae","place":1557.1,"cool":0,"credit":0},{"idx":12,"num":"8284","nick":"袁是凯","eid":"袁是凯","uid":"cae79c6f-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0},{"idx":13,"num":"9823","nick":"忘进炜","eid":"忘进炜","uid":"d238720a-f7bc-11f1-bdac-0c42a12fdeae","place":1401.6,"cool":0,"credit":1},{"idx":14,"num":"9413","nick":"葛明狗石","eid":"葛明狗石","uid":"d09b96a1-f7bc-11f1-bdac-0c42a12fdeae","place":1465.6,"cool":0,"credit":0},{"idx":15,"num":"0449","nick":"高是早苗","eid":"高是早苗","uid":"d1e8b771-f7bc-11f1-bdac-0c42a12fdeae","place":1385.9,"cool":0,"credit":0},{"idx":16,"num":"2414","nick":"張作霖","eid":"張作霖","uid":"d4b96340-f7bc-11f1-bdac-0c42a12fdeae","place":1575,"cool":1798092670838,"credit":0},{"idx":17,"num":"8494","nick":"蔣芥10","eid":"蔣芥10","uid":"d7a68afe-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0},{"idx":18,"num":"7714","nick":"开火车炸飞","eid":"开火车炸飞","uid":"d9a4dbd8-f7bc-11f1-bdac-0c42a12fdeae","place":null,"cool":0,"credit":0}];/*__ROSTER_END__*/
 var FB = 'https://steam-pwd-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
 var FIVE = 'https://gate.5eplay.com';
 var REFRESH_MS = 30 * 60 * 1000;
@@ -217,17 +248,15 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-18 15:50';
+var CLIENT_VERSION = '2026-12-24 13:41';
 var CHANGELOG = {
-  date: '2026-12-18', time: '15:50',
+  date: '2026-12-24', time: '13:41',
   added: [
-    '「隐藏不可用账号」开关（默认开启）：自动隐藏被其他设备占用、不可申请的账号',
-    '「我的占用」账号仍会显示，可点「再次获取」'
+    '顶部双行滚动公告：上行滚动公告一，下行滚动正在生效的房间码',
+    '房间码更新时弹窗提醒，点房间码或弹窗按钮可一键复制'
   ],
   removed: [],
-  adjusted: [
-    '列表标题的数量改为当前可见账号数，开关切换时同步变化'
-  ]
+  adjusted: []
 };
 function initChangelog(){
   var seen=''; try{ seen=localStorage.getItem('client_changelog_seen')||''; }catch(e){}
@@ -653,8 +682,70 @@ document.addEventListener('touchend', function(){
   PTR_START=null;
 }, {passive:true});
 
+/* ---- 双行滚动公告 + 房间码更新弹窗（电脑端 → Firebase → 客户端）---- */
+var NOTICE_TEXT='', ROOM_CODE='', ROOM_ACTIVE=false, ROOM_INIT=false, ROOM_POPUP_SEEN='';
+function setTrack(el, text){
+  var t=esc(text);
+  el.innerHTML='<span>'+t+'</span><span>'+t+'</span>';
+}
+function applyNoticeBar(){
+  var n=NOTICE_TEXT, r=(ROOM_ACTIVE && ROOM_CODE)?('正在生效的房间码：#'+ROOM_CODE):'';
+  $('nbNoticeRow').style.display=n?'flex':'none';
+  $('nbRoomRow').style.display=r?'flex':'none';
+  if(n) setTrack($('nbNoticeTrack'), n);
+  if(r) setTrack($('nbRoomTrack'), r);
+  $('nbWrap').classList.toggle('show', !!(n||r));
+}
+function roomPopup(code, updatedAt){
+  $('rcCode').textContent='#'+code;
+  $('rcTime').textContent=updatedAt?('更新于 '+hhmm(updatedAt)):'';
+  $('rcCopyBtn').textContent='一键复制房间码';
+  $('roomMask').classList.add('show');
+}
+function closeRoomPopup(){ $('roomMask').classList.remove('show'); }
+function copyRoomCode(){
+  if(!ROOM_CODE) return;
+  var inPopup=$('roomMask').classList.contains('show');
+  doCopy(ROOM_CODE, inPopup?$('rcCopyBtn'):null);
+  if(!inPopup){
+    var tag=$('nbRoomRow').querySelector('.nb-tag');
+    if(tag){ var old='房间码'; tag.textContent='已复制'; setTimeout(function(){ tag.textContent=old; },1200); }
+  }
+}
+function applyNotice(n, r){
+  if(n) NOTICE_TEXT=String(n.text||'').slice(0,500);
+  if(r){
+    var code=String(r.code||'').replace(/^#/i,'').toUpperCase();
+    var active=!!r.active && !!code;
+    var prev=ROOM_CODE;
+    ROOM_CODE=active?code:'';
+    ROOM_ACTIVE=active;
+    if(active){
+      if(ROOM_INIT && code!==prev && code!==ROOM_POPUP_SEEN) roomPopup(code, r.updatedAt);
+      ROOM_POPUP_SEEN=code;
+    } else ROOM_POPUP_SEEN='';
+  }
+  ROOM_INIT=true;
+  applyNoticeBar();
+}
+function loadNotice(){
+  Promise.all([fbJson('notice1').catch(function(){return null;}),fbJson('room').catch(function(){return null;})])
+    .then(function(r){ if(r[0]||r[1]) applyNotice(r[0],r[1]); });
+}
+function initNotice(){
+  loadNotice();
+  setInterval(loadNotice, 30000);
+  try{
+    var nes=new EventSource(FB+'/pw_state/notice1.json'), res=new EventSource(FB+'/pw_state/room.json');
+    function onN(){ loadNotice(); }
+    [nes,res].forEach(function(es){
+      es.onmessage=onN; es.addEventListener('put',onN); es.addEventListener('patch',onN);
+    });
+  }catch(e){}
+}
+
 $('hideUnavailable').checked = HIDE_UNAVAILABLE;
-render(); initFb(); initCool(); loadRoster(); refreshScores(false);
+render(); initFb(); initCool(); initNotice(); loadRoster(); refreshScores(false);
 setInterval(function(){ refreshScores(false); },REFRESH_MS);
 </script>
 </body>
