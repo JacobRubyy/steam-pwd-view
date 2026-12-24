@@ -249,16 +249,18 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-24 13:51';
+var CLIENT_VERSION = '2026-12-24 13:53';
 var CHANGELOG = {
-  date: '2026-12-24', time: '13:51',
+  date: '2026-12-24', time: '13:53',
   added: [
     '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
     '顶部公告条：文字短于显示框时静态展示，长于显示框才滚动'
   ],
   removed: [],
-  adjusted: []
+  adjusted: [
+    '房间码更新推送提速：实时通道优先，断开时 3 秒内兜底刷新'
+  ]
 };
 function initChangelog(){
   var seen=''; try{ seen=localStorage.getItem('client_changelog_seen')||''; }catch(e){}
@@ -766,19 +768,32 @@ function applyNotice(n, r){
   ROOM_INIT=true;
   applyNoticeBar();
 }
+function loadNotice1(){ fbJson('notice1').then(function(v){ if(v) applyNotice(v,null); }).catch(function(){}); }
+function loadRoom(){ fbJson('room').then(function(v){ if(v) applyNotice(null,v); }).catch(function(){}); }
 function loadNotice(){
   Promise.all([fbJson('notice1').catch(function(){return null;}),fbJson('room').catch(function(){return null;})])
     .then(function(r){ if(r[0]||r[1]) applyNotice(r[0],r[1]); });
 }
+// SSE 首帧/更新帧直接带完整 JSON（{"path":"/","data":{...}}），就地解析立即生效，省掉二次 GET
+function frameData(ev){
+  try{ var d=JSON.parse(ev.data); return (d&&d.data&&typeof d.data==='object')?d.data:null; }catch(e){ return null; }
+}
 function initNotice(){
   loadNotice();
-  setInterval(loadNotice, 30000);
+  // SSE 在线靠实时推送（10 秒兜底）；被微信/iOS 掐断时切 3 秒轮询，兼顾速度与 Firebase 额度
+  var sseOk=false;
+  (function poll(){
+    setTimeout(function(){ loadNotice(); poll(); }, sseOk?10000:3000);
+  })();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadNotice(); });
   try{
     var nes=new EventSource(FB+'/pw_state/notice1.json'), res=new EventSource(FB+'/pw_state/room.json');
-    function onN(){ loadNotice(); }
-    [nes,res].forEach(function(es){
-      es.onmessage=onN; es.addEventListener('put',onN); es.addEventListener('patch',onN);
-    });
+    function onNoticeFrame(ev){ var d=frameData(ev); if(d) applyNotice(d,null); else loadNotice1(); }
+    function onRoomFrame(ev){ var d=frameData(ev); if(d) applyNotice(null,d); else loadRoom(); }
+    var syncSse=function(){ sseOk=(nes.readyState===1 && res.readyState===1); };
+    [nes,res].forEach(function(es){ es.onopen=syncSse; es.onerror=syncSse; });
+    nes.onmessage=onNoticeFrame; nes.addEventListener('put',onNoticeFrame); nes.addEventListener('patch',loadNotice1);
+    res.onmessage=onRoomFrame;   res.addEventListener('put',onRoomFrame);   res.addEventListener('patch',loadRoom);
   }catch(e){}
 }
 
