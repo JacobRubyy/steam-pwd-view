@@ -249,9 +249,9 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-24 14:14';
+var CLIENT_VERSION = '2026-12-24 14:20';
 var CHANGELOG = {
-  date: '2026-12-24', time: '14:14',
+  date: '2026-12-24', time: '14:20',
   added: [
     '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
@@ -261,7 +261,8 @@ var CHANGELOG = {
   adjusted: [
     '房间码与公告 3 秒内推送，查看密码 1 秒内轮询，连接更稳定',
     '界面措辞调整：「提交申请」改为「查看密码」，去除审批口吻',
-    '修复偶发「获取中」卡住与「实时通道断开」提示'
+    '修复偶发「获取中」卡住与「实时通道断开」提示',
+    '占用方信息补充设备、IP、省市、浏览器/App，方便识别'
   ]
 };
 function initChangelog(){
