@@ -249,11 +249,11 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-24 13:48';
+var CLIENT_VERSION = '2026-12-24 13:51';
 var CHANGELOG = {
-  date: '2026-12-24', time: '13:48',
+  date: '2026-12-24', time: '13:51',
   added: [
-    '房间码更新弹窗加入 FACEIT 匹配成功提示音',
+    '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
     '顶部公告条：文字短于显示框时静态展示，长于显示框才滚动'
   ],
