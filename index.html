@@ -249,9 +249,9 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-24 13:57';
+var CLIENT_VERSION = '2026-12-24 14:00';
 var CHANGELOG = {
-  date: '2026-12-24', time: '13:57',
+  date: '2026-12-24', time: '14:00',
   added: [
     '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
@@ -260,7 +260,8 @@ var CHANGELOG = {
   removed: [],
   adjusted: [
     '房间码更新推送提速：实时通道优先，断开时 3 秒内兜底刷新',
-    '界面措辞调整：「提交申请」改为「查看密码」，去除审批口吻'
+    '界面措辞调整：「提交申请」改为「查看密码」，去除审批口吻',
+    '修复查看密码时偶发「实时通道断开」提示，改为轮询静默兜底'
   ]
 };
 function initChangelog(){
@@ -502,9 +503,14 @@ function openAsk(i){
   $('dSub').innerHTML='当前支持：'+(tags.length?tags.map(function(t){return '<span class="support-tag">'+esc(t)+'</span>';}).join(''):'<span class="support-tag">暂无</span>');
   $('askBtn').disabled=false; $('askBtn').textContent='查看密码';
 }
+var ASK_POLL=null;
+function stopAskListen(){
+  if(ES_ASK){ try{ES_ASK.close();}catch(e){} ES_ASK=null; }
+  if(ASK_POLL){ clearInterval(ASK_POLL); ASK_POLL=null; }
+}
 function closeAsk(){
   $('mask').classList.remove('show');
-  if(ES_ASK){ try{ES_ASK.close();}catch(e){} ES_ASK=null; }
+  stopAskListen();
   PRIV=null; LAST_CRED=null;
 }
 async function describeDevice(){
@@ -573,22 +579,28 @@ function submitAsk(){
   })().catch(function(e){ $('dMsg').textContent='出错：'+e.message; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重试'; });
 }
 function listenReply(){
-  if(ES_ASK){ try{ES_ASK.close();}catch(e){} }
+  stopAskListen();
+  function pollReply(){
+    fbJson('replies/'+ASK_ID).then(function(v){ if(v) onReply({data:JSON.stringify({data:v})}); }).catch(function(){});
+  }
   ES_ASK=new EventSource(FB+'/pw_state/replies/'+ASK_ID+'.json');
   ES_ASK.addEventListener('put',onReply);
   ES_ASK.addEventListener('patch',onReply);
-  ES_ASK.onerror=function(){ $('dMsg').textContent='实时通道断开，重新读取中…'; };
-  fbJson('replies/'+ASK_ID).then(function(v){ if(v) onReply({data:JSON.stringify({data:v})}); }).catch(function(){});
+  // SSE 在微信/iOS 上会概率性被掐断，不再显示「实时通道断开」，由 1.5 秒轮询兜底直到拿到结果
+  ES_ASK.onerror=function(){};
+  pollReply();
+  ASK_POLL=setInterval(pollReply, 1500);
 }
 function onReply(ev){
   var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
   var v=d&&d.data;
   if(!v||typeof v!=='object') return;
-  if(v.status==='denied'){ $('dMsg').textContent='密码不正确，或暂不可用'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新查看'; return; }
+  if(v.status==='denied'){ stopAskListen(); $('dMsg').textContent='密码不正确，或暂不可用'; $('dMsg').className='msg err'; $('askBtn').disabled=false; $('askBtn').textContent='重新查看'; return; }
   if(v.status!=='approved'||!v.ct) return;
   if(v.cid && v.cid!==CLIENT_ID) return;   // 凭证只发给本机
-  if(v.exp&&Date.now()>v.exp){ $('dMsg').textContent='已过期，请重新查看'; $('dMsg').className='msg err'; return; }
+  if(v.exp&&Date.now()>v.exp){ stopAskListen(); $('dMsg').textContent='已过期，请重新查看'; $('dMsg').className='msg err'; return; }
   crypto.subtle.decrypt({name:'RSA-OAEP'},PRIV,sb64(v.ct)).then(function(buf){
+    stopAskListen();
     var c=JSON.parse(new TextDecoder().decode(buf));
     LAST_CRED=c;
     markMine(typeof v.idx==='number'?v.idx:CUR);   // 本机占用，可重复获取
@@ -599,7 +611,7 @@ function onReply(ev){
     $('dMsg').textContent='已获取'; $('dMsg').className='msg ok';
     fetch(FB+'/pw_state/replies/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
     fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'DELETE'}).catch(function(){});
-  }).catch(function(){ $('dMsg').textContent='获取失败，请重试'; $('dMsg').className='msg err'; });
+  }).catch(function(){ stopAskListen(); $('dMsg').textContent='获取失败，请重试'; $('dMsg').className='msg err'; });
 }
 function copyCred(){
   if(!LAST_CRED) return;
