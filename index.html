@@ -284,20 +284,20 @@ function b64s(buf){ var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+
 function sb64(s){ var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a; }
 function pad(n){ return ('0'+n).slice(-2); }
 function hhmm(ts){ var d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
-function fbJson(p){ return fetch(FB+'/pw_state/'+p+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+function fbJson(p){
+  var ctl=new AbortController(), tm=setTimeout(function(){ ctl.abort(); }, 8000);
+  return fetch(FB+'/pw_state/'+p+'.json',{cache:'no-store',signal:ctl.signal})
+    .finally(function(){ clearTimeout(tm); })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+}
 
 function setFb(ok,txt){ var e=$('fbBar'); e.className='fbbar '+(ok?'ok':'err'); $('fbText').textContent=txt||(ok?'云端已连接':'云端断开'); }
 function initFb(){
   fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); });
-  try{
-    var es=new EventSource(FB+'/pw_state/current.json');
-    es.onopen=function(){ setFb(true,'实时连接正常'); };
-    es.onerror=function(){ setFb(false,'实时通道断开'); };
-  }catch(e){}
   fbJson('auth/methods').then(function(v){ if(v&&typeof v==='object') METHODS=v; }).catch(function(){});
   fbJson('auth/combine').then(function(v){ if(v==='any'||v==='all') COMBINE=v; }).catch(function(){});
   fbJson('auth/noApprove').then(function(v){ NO_APPROVE=!!(v&&v.enabled); }).catch(function(){});
-  setInterval(function(){ fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); }); },30000);
+  setInterval(function(){ fbJson('current').then(function(){ setFb(true,'云端已连接'); }).catch(function(){ setFb(false,'云端断开'); }); },10000);
 }
 
 /* 名单走 Firebase：exe 同步后秒级可见，不用等 GitHub Pages 构建 */
@@ -423,14 +423,7 @@ function initCool(){
   setInterval(applyCoolState,1000);
   loadCooldowns();
   loadLends();
-  setInterval(loadCooldowns,60000);
-  setInterval(loadLends,60000);
-  try{
-    var ces=new EventSource(FB+'/pw_state/cooldowns.json');
-    ces.onmessage=function(){ loadCooldowns(); loadLends(); loadRoster(); };
-    ces.addEventListener('put',function(){ loadCooldowns(); loadLends(); loadRoster(); });
-    ces.addEventListener('patch',function(){ loadCooldowns(); loadLends(); loadRoster(); });
-  }catch(e){}
+  setInterval(function(){ loadCooldowns(); loadLends(); },5000);
 }
 function fiveFetch(uid){
   return fetch(FIVE+'/crane/http/api/data/player_match?uuid='+encodeURIComponent(uid),{cache:'no-store'})
@@ -572,7 +565,13 @@ function submitAsk(){
     var ask={ts:Date.now(),idx:CUR,num:ROSTER[CUR].num,pub:spki,pin:pin,status:'pending',
              cid:CLIENT_ID, device:device, ua:(navigator.userAgent||'').slice(0,300),
              mode:(METHODS.fixed?'fixed':'')+(METHODS.random?'random':'')+(METHODS.manual?'manual':'')};
-    var r=await fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)});
+    var putAsk=function(){
+      var ctl=new AbortController(), tm=setTimeout(function(){ ctl.abort(); }, 8000);
+      return fetch(FB+'/pw_state/asks/'+ASK_ID+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask),signal:ctl.signal})
+        .finally(function(){ clearTimeout(tm); });
+    };
+    var r=null;
+    try{ r=await putAsk(); }catch(e){ r=await putAsk(); }   // 超时/丢包自动重试一次
     if(!r.ok) throw new Error('获取失败 HTTP '+r.status);
     $('dMsg').textContent=NO_APPROVE?'正在获取账号密码，请稍候…':(pin?'正在获取账号密码，请稍候…':'未填密码，等待机主确认…');
     listenReply();
@@ -583,13 +582,9 @@ function listenReply(){
   function pollReply(){
     fbJson('replies/'+ASK_ID).then(function(v){ if(v) onReply({data:JSON.stringify({data:v})}); }).catch(function(){});
   }
-  ES_ASK=new EventSource(FB+'/pw_state/replies/'+ASK_ID+'.json');
-  ES_ASK.addEventListener('put',onReply);
-  ES_ASK.addEventListener('patch',onReply);
-  // SSE 在微信/iOS 上会概率性被掐断，不再显示「实时通道断开」，由 1.5 秒轮询兜底直到拿到结果
-  ES_ASK.onerror=function(){};
+  // 纯 1 秒轮询，不开 SSE 长连接，避免占满浏览器同域并发连接导致写申请/读取卡住
   pollReply();
-  ASK_POLL=setInterval(pollReply, 1500);
+  ASK_POLL=setInterval(pollReply, 1000);
 }
 function onReply(ev){
   var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
@@ -793,21 +788,9 @@ function frameData(ev){
 }
 function initNotice(){
   loadNotice();
-  // SSE 在线靠实时推送（10 秒兜底）；被微信/iOS 掐断时切 3 秒轮询，兼顾速度与 Firebase 额度
-  var sseOk=false;
-  (function poll(){
-    setTimeout(function(){ loadNotice(); poll(); }, sseOk?10000:3000);
-  })();
+  // 纯 3 秒轮询，不开 SSE 长连接：房间码/公告 3 秒内生效，且不占满同域并发连接
+  setInterval(loadNotice, 3000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadNotice(); });
-  try{
-    var nes=new EventSource(FB+'/pw_state/notice1.json'), res=new EventSource(FB+'/pw_state/room.json');
-    function onNoticeFrame(ev){ var d=frameData(ev); if(d) applyNotice(d,null); else loadNotice1(); }
-    function onRoomFrame(ev){ var d=frameData(ev); if(d) applyNotice(null,d); else loadRoom(); }
-    var syncSse=function(){ sseOk=(nes.readyState===1 && res.readyState===1); };
-    [nes,res].forEach(function(es){ es.onopen=syncSse; es.onerror=syncSse; });
-    nes.onmessage=onNoticeFrame; nes.addEventListener('put',onNoticeFrame); nes.addEventListener('patch',loadNotice1);
-    res.onmessage=onRoomFrame;   res.addEventListener('put',onRoomFrame);   res.addEventListener('patch',loadRoom);
-  }catch(e){}
 }
 
 $('hideUnavailable').checked = HIDE_UNAVAILABLE;
