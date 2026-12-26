@@ -249,11 +249,12 @@ function isMine(idx){ return !!MY_LENDS[String(idx)]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 /* 客户端更新日志：只有改动本文件时才改 CLIENT_VERSION；exe 变动不提示 */
-var CLIENT_VERSION = '2026-12-26 23:04';
+var CLIENT_VERSION = '2026-12-26 23:34';
 var CHANGELOG = {
-  date: '2026-12-26', time: '23:04',
+  date: '2026-12-26', time: '23:34',
   added: [
     '没有生效房间码时，公告条下行常驻显示「当前没有在生效的房间码」',
+    '修复冷却状态文案：正常无冷却账号显示「没有冷却」，与「冷却未开始」区分',
     '房间码弹窗新增提示音，用于通知房间码已更新',
     '房间码后追加「点击房间号可直接一键复制」提示',
     '顶部公告条：文字短于显示框时静态展示，长于显示框才滚动'
@@ -364,7 +365,7 @@ function coolClock(ts, doneAt, credit){
   }
   if(doneAt>0) return ['冷却完成 · '+hhmm(doneAt),'done',0];
   if(credit) return ['冷却未开始','pending',0];
-  return ['冷却未开始','',0];
+  return ['没有冷却','',0];
 }
 function applyCoolState(){
   document.querySelectorAll('.card').forEach(function(c){
